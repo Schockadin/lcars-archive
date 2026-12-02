@@ -271,6 +271,14 @@ describe("Session-Logs in Missionsnotizen", () => {
       viewer,
     );
     expect(chunks[0].chunkText).toContain("Neuer politischer Rat");
+    await sql`UPDATE mission_synopsis_blocks SET body_md = repeat('Hintergrund ', 200) || 'politischer Rat' WHERE mission_id = ${first.id}`;
+    chunks = await retrieveSessionLogChunks(
+      first.slug,
+      "politischer Rat",
+      viewer,
+    );
+    expect(chunks[0].chunkText).toContain("politischer");
+    expect(chunks[0].chunkText).not.toContain(",politischer,");
     await sql`UPDATE missions SET is_draft = true WHERE id = ${first.id}`;
     expect(
       await retrieveSessionLogChunks(first.slug, "politischer Rat", viewer),
