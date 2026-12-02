@@ -261,7 +261,18 @@ export async function importDatabaseBackup(
           const values: unknown[] = [];
           const tupel = block.map((row) => {
             const platzhalter = columns.map((col) => {
-              const value = row[col];
+              let value = row[col];
+              if (table === "content_note_attachments" && col === "data") {
+                if (
+                  typeof value !== "string" ||
+                  !/^\\x(?:[0-9a-f]{2})+$/i.test(value)
+                ) {
+                  throw new InvalidBackupError(
+                    "Ungültige Binärdaten im Notizanhang.",
+                  );
+                }
+                value = Buffer.from(value.slice(2), "hex");
+              }
               values.push(
                 jsonbCols.has(col) && value !== null
                   ? tx.json(value as ReturnType<typeof JSON.parse>)
