@@ -19,12 +19,13 @@ describe("Notizanhänge herunterladen", () => {
     ]);
     m.notes.mockResolvedValue([]);
     expect((await call()).status).toBe(404);
+    expect(m.sql).toHaveBeenCalledTimes(1);
   });
   it("liefert sichtbare Dateien nur als Download und ohne Cache", async () => {
     m.viewer.mockResolvedValue({ userId: 1 });
-    m.sql.mockResolvedValue([
-      { note_id: 4, file_name: "bild.png", data: Buffer.from("abc") },
-    ]);
+    m.sql
+      .mockResolvedValueOnce([{ note_id: 4, file_name: "bild.png" }])
+      .mockResolvedValueOnce([{ data: Buffer.from("abc") }]);
     m.notes.mockResolvedValue([{ id: 4 }]);
     const response = await call();
     expect(response.status).toBe(200);

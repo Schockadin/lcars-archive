@@ -82,7 +82,9 @@ export async function editMyNoteAction(
   const viewer = await ownViewer();
   if (!Number.isInteger(id) || id <= 0) return { error: "Ungültige Notiz." };
   if (!body.trim()) return { error: "Die Notiz ist leer." };
-  const note = (await listNotesForUser(viewer)).find((item) => item.id === id);
+  const note = (
+    await listNotesForUser(viewer, { id, includeBody: false })
+  ).find((item) => item.id === id);
   if (!note?.canEdit)
     return { error: "Notiz nicht gefunden oder keine Berechtigung." };
   if (!(await updateNote(id, viewer, body)))
@@ -96,7 +98,9 @@ export async function deleteMyNoteAction(
 ): Promise<{ error?: string }> {
   const viewer = await ownViewer();
   if (!Number.isInteger(id) || id <= 0) return { error: "Ungültige Notiz." };
-  const note = (await listNotesForUser(viewer)).find((item) => item.id === id);
+  const note = (
+    await listNotesForUser(viewer, { id, includeBody: false })
+  ).find((item) => item.id === id);
   if (!note?.canEdit)
     return { error: "Notiz nicht gefunden oder keine Berechtigung." };
   if (!(await deleteNote(id, viewer)))
@@ -109,9 +113,9 @@ export async function deleteMyNoteAction(
 export async function listNoteCommentsAction(noteId: number) {
   const viewer = await ownViewer();
   if (!Number.isSafeInteger(noteId) || noteId <= 0) return [];
-  const note = (await listNotesForUser(viewer)).find(
-    (item) => item.id === noteId,
-  );
+  const note = (
+    await listNotesForUser(viewer, { id: noteId, includeBody: false })
+  ).find((item) => item.id === noteId);
   if (!note || note.visibility !== "group") return [];
   const rows = await sql<
     {
@@ -135,9 +139,9 @@ export async function addNoteCommentAction(
   const viewer = await ownViewer();
   if (!Number.isSafeInteger(noteId) || noteId <= 0 || !body.trim())
     return { error: "Ungültiger Kommentar." };
-  const note = (await listNotesForUser(viewer)).find(
-    (item) => item.id === noteId,
-  );
+  const note = (
+    await listNotesForUser(viewer, { id: noteId, includeBody: false })
+  ).find((item) => item.id === noteId);
   if (!note || note.visibility !== "group")
     return { error: "Notiz nicht verfügbar." };
   // Die Sichtbarkeit kann sich zwischen Prüfung und Schreiben ändern.
@@ -154,9 +158,9 @@ export async function addNoteCommentAction(
 export async function listNoteAttachmentsAction(noteId: number) {
   const viewer = await ownViewer();
   if (!Number.isSafeInteger(noteId) || noteId <= 0) return [];
-  const note = (await listNotesForUser(viewer)).find(
-    (item) => item.id === noteId,
-  );
+  const note = (
+    await listNotesForUser(viewer, { id: noteId, includeBody: false })
+  ).find((item) => item.id === noteId);
   if (!note) return [];
   const rows = await sql<
     { id: number; file_name: string; size_bytes: number }[]
@@ -181,9 +185,9 @@ export async function uploadNoteAttachmentAction(
     file.size > 5 * 1024 * 1024
   )
     return { error: "Bitte eine Datei bis 5 MB auswählen." };
-  const note = (await listNotesForUser(viewer)).find(
-    (item) => item.id === noteId,
-  );
+  const note = (
+    await listNotesForUser(viewer, { id: noteId, includeBody: false })
+  ).find((item) => item.id === noteId);
   if (!note?.canEdit) return { error: "Notiz nicht verfügbar." };
   const name =
     Array.from(file.name, (char) =>
@@ -194,8 +198,8 @@ export async function uploadNoteAttachmentAction(
         ? "_"
         : char,
     )
-      .join("")
-      .slice(0, 200) || "Datei";
+      .slice(0, 200)
+      .join("") || "Datei";
   const bytes = Buffer.from(await file.arrayBuffer());
   await sql`INSERT INTO content_note_attachments (note_id, file_name, data, size_bytes)
     VALUES (${noteId}, ${name}, ${bytes}, ${bytes.length})`;
@@ -215,9 +219,9 @@ export async function deleteNoteAttachmentAction(
     attachmentId <= 0
   )
     return { error: "Ungültiger Anhang." };
-  const note = (await listNotesForUser(viewer)).find(
-    (item) => item.id === noteId,
-  );
+  const note = (
+    await listNotesForUser(viewer, { id: noteId, includeBody: false })
+  ).find((item) => item.id === noteId);
   if (!note?.canEdit) return { error: "Notiz nicht verfügbar." };
   await sql`DELETE FROM content_note_attachments WHERE id = ${attachmentId} AND note_id = ${noteId}`;
   revalidatePath("/user/notes");

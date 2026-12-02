@@ -904,8 +904,11 @@ export default function TutorialPage() {
               <p>
                 Unter „Meine Notizen“ erstellt der Datenbank-Assistent auf Wunsch
                 eine private Notiz zu einer Frage aus den durchsuchbaren Logs
-                einer ausgewählten Mission. Er verlinkt die verwendeten Quellen;
-                prüfe die generierten Aussagen anhand dieser Quellen.
+                einer ausgewählten Mission. Dafür benötigst du die Berechtigung
+                für den Assistenten und einen aktuellen Suchindex. Er verlinkt
+                die verwendeten Quellen; prüfe die generierten Aussagen anhand
+                dieser Quellen. Notiztexte werden nicht mehr nach 4.000 Zeichen
+                abgeschnitten; pro Speichervorgang gelten technisch 10 MB.
               </p>
               <p>
                 Der Bereich klappt auf und zu — genau wie{" "}

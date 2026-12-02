@@ -38,6 +38,30 @@ describe("persönliche Notizübersicht", () => {
     expect(notes[1].targetHref).toBe(`/characters/${visible.slug}`);
   });
 
+  it("prüft eine einzelne Notiz ohne Text abzurufen und behält die Sichtbarkeitsregeln bei", async () => {
+    const user = await insertUser();
+    const other = await insertUser();
+    const [own, secret] = await sql<{ id: number }[]>`
+      INSERT INTO content_notes (content_type, content_slug, author_id, body, visibility)
+      VALUES ('standalone', '', ${user.id}, 'Langtext', 'private'),
+             ('standalone', '', ${other.id}, 'Geheim', 'private') RETURNING id
+    `;
+    const viewer = makeViewer(user.id, ["player"]);
+    expect(
+      await listNotesForUser(viewer, { id: own.id, includeBody: false }),
+    ).toEqual([
+      expect.objectContaining({
+        id: own.id,
+        body: "",
+        bodyHtml: "",
+        canEdit: true,
+      }),
+    ]);
+    expect(
+      await listNotesForUser(viewer, { id: secret.id, includeBody: false }),
+    ).toEqual([]);
+  });
+
   it("erlaubt Bearbeiten und Löschen nur dem Autor oder der Moderation", async () => {
     const user = await insertUser();
     const other = await insertUser();
