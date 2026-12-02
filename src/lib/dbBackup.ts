@@ -97,7 +97,16 @@ export interface DbBackup {
 export async function exportDatabaseBackup(): Promise<DbBackup> {
   const tables: DbBackup["tables"] = {};
   for (const table of TABLES) {
-    tables[table] = await sql.unsafe(`SELECT * FROM "${table}" ORDER BY 1`);
+    const rows = await sql.unsafe(`SELECT * FROM "${table}" ORDER BY 1`);
+    // BYTEA als PostgreSQL-Hextext speichern: Buffer verlieren beim JSON-
+    // Export ihren Typ und wären sonst beim Restore keine Binärdaten mehr.
+    tables[table] =
+      table === "content_note_attachments"
+        ? rows.map((row) => ({
+            ...row,
+            data: `\\x${(row.data as Buffer).toString("hex")}`,
+          }))
+        : rows;
   }
   return {
     version: DB_BACKUP_VERSION,

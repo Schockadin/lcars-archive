@@ -19,6 +19,21 @@ import {
 // (metadata, frontmatter) mitbringt.
 
 describe("exportDatabaseBackup / importDatabaseBackup", () => {
+  it("sichert und restauriert Notizanhänge als Binärdaten nach JSON-Übertragung", async () => {
+    const user = await insertUser();
+    const [note] = await sql<
+      { id: number }[]
+    >`INSERT INTO content_notes (content_type, content_slug, author_id, body) VALUES ('standalone', '', ${user.id}, 'Notiz') RETURNING id`;
+    const bytes = Buffer.from([0, 1, 128, 255]);
+    await sql`INSERT INTO content_note_attachments (note_id, file_name, data, size_bytes) VALUES (${note.id}, 'test.bin', ${bytes}, ${bytes.length})`;
+    const backup = JSON.parse(JSON.stringify(await exportDatabaseBackup()));
+    await importDatabaseBackup(backup);
+    const [restored] = await sql<
+      { data: Buffer }[]
+    >`SELECT data FROM content_note_attachments WHERE note_id = ${note.id}`;
+    expect(restored.data).toEqual(bytes);
+  });
+
   it("spielt einen Export unverändert wieder ein", async () => {
     const figur = await insertCharacter({ name: "Testfigur" });
 
@@ -52,7 +67,10 @@ describe("exportDatabaseBackup / importDatabaseBackup", () => {
   // älteren Schemastand liefert —, dürfen sie sich nicht gegenseitig die
   // Werte verschieben.
   it("verträgt Zeilen mit unterschiedlichen Spaltenmengen", async () => {
-    const erste = await insertCharacter({ name: "Vollständig", slug: "vollstaendig" });
+    const erste = await insertCharacter({
+      name: "Vollständig",
+      slug: "vollstaendig",
+    });
 
     const backup = await exportDatabaseBackup();
     const characters = backup.tables.characters ?? [];
@@ -121,7 +139,6 @@ describe("exportDatabaseBackup / importDatabaseBackup", () => {
     );
   });
 });
-
 
 // Bis v1 sicherte das Backup eine enge Auswahl. Weil TRUNCATE ... CASCADE
 // aber auf alles übergreift, was per Fremdschlüssel auf eine geleerte Tabelle
@@ -245,7 +262,9 @@ describe("DB-Backup, Umfang seit v2", () => {
 
     await importDatabaseBackup(backup);
 
-    const [row] = await sql<{ ingame_year: number; advancement_rules: unknown }[]>`
+    const [row] = await sql<
+      { ingame_year: number; advancement_rules: unknown }[]
+    >`
       SELECT ingame_year, advancement_rules FROM campaign_settings
     `;
     expect(row.ingame_year).toBe(2402);
@@ -302,7 +321,6 @@ describe("DB-Backup, Umfang seit v2", () => {
     }
   });
 });
-
 
 // Derselbe Abgleich, den der nächtliche Lauf gegen die produktive Datenbank
 // macht (scripts/backup-db.ts) — hier gegen die Testdatenbank, die aus
