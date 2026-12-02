@@ -274,6 +274,17 @@ export default function DSGVOContent({ year }: { year: number }) {
           wird nicht dauerhaft gespeichert.
         </p>
         <p>
+          Zu Gruppennotizen können angemeldete Personen Kommentare schreiben;
+          dabei werden Text, Account und Zeitpunkt gespeichert. Notizen können
+          Dateien enthalten, die denselben Sichtbarkeitsregeln wie die Notiz
+          unterliegen. Beim Löschen der Notiz werden ihre Kommentare und
+          Anhänge ebenfalls gelöscht. Bei der optionalen Erstellung einer Notiz
+          mit dem Datenbank-Assistenten werden die Frage und passende, für den
+          anfragenden Account sichtbare Ausschnitte aus Missionslogs an die für
+          den Assistenten eingesetzten Dienste übertragen. Die generierte Notiz
+          wird zunächst privat gespeichert.
+        </p>
+        <p>
           Beim Bearbeiten von Charakteren, Missionen, Logbüchern und
           Datenbank-Einträgen wird der <strong>bisherige Text</strong> als
           frühere Fassung aufbewahrt, zusammen mit dem Zeitpunkt und dem

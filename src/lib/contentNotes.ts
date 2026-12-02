@@ -33,7 +33,6 @@ import {
 export {
   NOTE_CONTENT_TYPES,
   NOTE_VISIBILITIES,
-  NOTE_MAX_LENGTH,
   isNoteContentType,
   isNoteVisibility,
   normalizeNoteBody,

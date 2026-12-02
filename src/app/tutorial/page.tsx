@@ -895,6 +895,19 @@ export default function TutorialPage() {
                 lässt sich direkt am Eintrag über ihn diskutieren.
               </p>
               <p>
+                Zu Notizen für die Runde können angemeldete Personen Kommentare
+                schreiben. An eigene Notizen und an moderierbare Gruppennotizen
+                lassen sich Dateien und Bilder bis 5 MB je Datei anhängen. Die
+                Anhänge sind für dieselben Personen wie die Notiz sichtbar und
+                werden beim Löschen der Notiz entfernt.
+              </p>
+              <p>
+                Unter „Meine Notizen“ erstellt der Datenbank-Assistent auf Wunsch
+                eine private Notiz zu einer Frage aus den durchsuchbaren Logs
+                einer ausgewählten Mission. Er verlinkt die verwendeten Quellen;
+                prüfe die generierten Aussagen anhand dieser Quellen.
+              </p>
+              <p>
                 Der Bereich klappt auf und zu — genau wie{" "}
                 <strong>„Erwähnt in“</strong> (wo der Eintrag überall verlinkt
                 ist) und <strong>„Wer kennt wen“</strong> auf den

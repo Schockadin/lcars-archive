@@ -302,6 +302,35 @@ export async function retrieveChunks(
   }));
 }
 
+// Semantische Suche ausschließlich in aktuellen, sichtbaren Logs der Mission.
+export async function retrieveMissionLogChunks(
+  missionSlug: string,
+  question: string,
+  viewer: Viewer,
+): Promise<RetrievedChunk[]> {
+  const vec = toVectorLiteral(await generateEmbedding(question));
+  const rbac = rbacFilter(viewer);
+  const rows = await sql<RetrievalRow[]>`
+    SELECT e.id, e.content_type, e.content_id, e.chunk_text, e.title, e.slug, e.href,
+           e.embedding <=> ${vec}::vector AS distance
+    FROM content_embeddings e
+    JOIN mission_logs log ON log.id = e.content_id
+    JOIN missions mission ON mission.id = log.mission_id
+    WHERE e.content_type = 'mission_log' AND mission.slug = ${missionSlug} AND ${rbac}
+    ORDER BY e.embedding <=> ${vec}::vector ASC
+    LIMIT ${RETRIEVAL_LIMIT}
+  `;
+  return rows.map((r) => ({
+    contentType: r.content_type,
+    contentId: r.content_id,
+    chunkText: r.chunk_text,
+    title: r.title,
+    slug: r.slug,
+    href: r.href,
+    distance: Number(r.distance),
+  }));
+}
+
 // Dedupliziert die Chunks zu Quellen (ein Eintrag je Inhalt, erste = beste
 // Distanz zuerst) für die Anzeige unter der Antwort.
 export function sourcesFromChunks(chunks: RetrievedChunk[]): RagSource[] {

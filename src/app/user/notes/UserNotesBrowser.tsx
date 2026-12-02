@@ -8,10 +8,11 @@ import {
   type SortDir,
 } from "@/components/lcars";
 import ModalOverlay from "@/components/ModalOverlay";
+import NoteComments from "@/app/_shared/NoteComments";
+import NoteAttachments from "@/app/_shared/NoteAttachments";
 import ChronoCard from "@/components/timeline/ChronoCard";
 import ChronoRow from "@/components/timeline/ChronoRow";
 import { EyeIcon, PencilIcon, TrashIcon } from "@/lib/icons";
-import { NOTE_MAX_LENGTH } from "@/lib/contentNoteTypes";
 import type { UserNote } from "@/lib/contentNotes";
 import {
   deleteMyNoteAction,
@@ -19,6 +20,7 @@ import {
   getMyNotesAction,
 } from "./actions";
 import NewNoteButton from "./NewNoteButton";
+import RagNoteButton from "./RagNoteButton";
 
 export function noteExcerpt(body: string): string {
   const plain = body.replace(/\s+/g, " ").trim();
@@ -175,6 +177,7 @@ export default function UserNotesBrowser({
     <div className="lcars-text flex flex-col gap-[18px]">
       <div>
         <NewNoteButton onCreated={refresh} />
+        <RagNoteButton onCreated={refresh} />
       </div>
       <div className="flex flex-wrap items-center gap-[12px]">
         <LcarsSortSwitch
@@ -283,7 +286,6 @@ export default function UserNotesBrowser({
                 id="note-edit-body"
                 className="lcars-input min-h-[220px]"
                 value={draft}
-                maxLength={NOTE_MAX_LENGTH}
                 required
                 onChange={(event) => setDraft(event.target.value)}
               />
@@ -300,6 +302,16 @@ export default function UserNotesBrowser({
               className="mission-body lcars-text"
               dangerouslySetInnerHTML={{ __html: selected.bodyHtml }}
             />
+          )}
+          {!editing && (
+            <NoteAttachments
+              key={selected.id}
+              noteId={selected.id}
+              canEdit={selected.canEdit}
+            />
+          )}
+          {selected.visibility === "group" && !editing && (
+            <NoteComments key={selected.id} noteId={selected.id} />
           )}
           {selected.canEdit && (
             <div className="flex gap-[6px]">

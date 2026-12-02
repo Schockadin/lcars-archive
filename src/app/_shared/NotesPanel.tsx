@@ -3,16 +3,14 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { FormError } from "@/app/_shared/FormPrimitives";
 import MarkdownEditor from "@/app/_shared/MarkdownEditor";
 import SettingsPanel from "@/app/_shared/SettingsPanel";
+import NoteComments from "@/app/_shared/NoteComments";
+import NoteAttachments from "@/app/_shared/NoteAttachments";
 import {
   addNoteAction,
   deleteNoteAction,
   type NoteActionState,
 } from "@/app/actions/notes";
-import {
-  NOTE_MAX_LENGTH,
-  type ContentNote,
-  type NoteContentType,
-} from "@/lib/contentNoteTypes";
+import { type ContentNote, type NoteContentType } from "@/lib/contentNoteTypes";
 import { TrashIcon } from "@/lib/icons";
 
 const initialState: NoteActionState = {};
@@ -76,8 +74,18 @@ export default function NotesPanel({
           : `${own.length} eigene · ${group.length} in der Runde`
       }
     >
-      <NoteList title="Meine Notizen" notes={own} path={path} empty="Noch keine eigene Notiz." />
-      <NoteList title="Diskussion" notes={group} path={path} empty="Noch keine Kommentare." />
+      <NoteList
+        title="Meine Notizen"
+        notes={own}
+        path={path}
+        empty="Noch keine eigene Notiz."
+      />
+      <NoteList
+        title="Diskussion"
+        notes={group}
+        path={path}
+        empty="Noch keine Kommentare."
+      />
 
       <form
         ref={formRef}
@@ -99,12 +107,7 @@ export default function NotesPanel({
           name="body"
           rows={10}
         />
-        {/* Der Markdown-Editor hat kein maxLength; die Grenze setzt
-            normalizeNoteBody serverseitig durch (es kürzt still). Der Hinweis
-            macht sie sichtbar, statt Getipptes wortlos abzuschneiden. */}
-        <p className="text-lcars-ink-dim text-[12px]">
-          Markdown erlaubt · höchstens {NOTE_MAX_LENGTH} Zeichen
-        </p>
+        <p className="text-lcars-ink-dim text-[12px]">Markdown erlaubt</p>
 
         <div
           role="radiogroup"
@@ -191,6 +194,8 @@ function NoteItem({ note, path }: { note: ContentNote; path: string }) {
         className="mission-body lcars-text text-[13px]"
         dangerouslySetInnerHTML={{ __html: note.bodyHtml }}
       />
+      <NoteAttachments noteId={note.id} canEdit={note.canEdit} />
+      {note.visibility === "group" && <NoteComments noteId={note.id} />}
       <div className="mt-[6px] flex flex-col items-start gap-[4px]">
         <span className="text-lcars-ink-dim font-lcars-mono text-[11px]">
           {note.authorName ?? "Unbekannt"} ·{" "}
