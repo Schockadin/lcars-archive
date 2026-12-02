@@ -328,9 +328,10 @@ export async function retrieveSessionLogChunks(
         AND (NOT m.is_draft OR ${canViewDraft})
     )
     SELECT v.id, v.ingame_date::text AS ingame_date,
-      CASE WHEN to_tsvector('german', v.body) @@ search.query
+      CASE WHEN length(v.body) <= 1600 THEN v.body
+        WHEN to_tsvector('german', v.body) @@ search.query
         THEN ts_headline('german', v.body, search.query,
-          'StartSel=, StopSel=, MaxWords=160, MinWords=60, MaxFragments=2')
+          'StartSel="", StopSel="", MaxWords=160, MinWords=60, MaxFragments=2')
         ELSE left(v.body, 1600) END AS snippet
     FROM visible v CROSS JOIN search
     WHERE btrim(v.body) <> ''
