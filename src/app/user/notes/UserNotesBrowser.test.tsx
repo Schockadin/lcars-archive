@@ -14,6 +14,13 @@ vi.mock("./actions", () => ({
   editMyNoteAction,
   deleteMyNoteAction,
 }));
+vi.mock("@/app/_shared/NoteAttachments", () => ({
+  default: () => <div>Anhänge</div>,
+}));
+vi.mock("@/app/_shared/NoteComments", () => ({
+  default: () => <div>Kommentare</div>,
+}));
+vi.mock("./RagNoteButton", () => ({ default: () => <div>RAG</div> }));
 vi.mock("./NewNoteButton", () => ({
   default: () => <button type="button">Neue Notiz</button>,
 }));

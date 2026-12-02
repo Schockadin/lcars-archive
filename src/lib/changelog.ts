@@ -147,9 +147,36 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.12",
+    title: "Erweiterte Notizen",
+    items: [
+      {
+        text: "Notizen können länger sein und Gruppennotizen lassen sich kommentieren.",
+        category: "inhalte",
+        tutorial: "notizen",
+      },
+      {
+        text: "Dateien und Bilder können an Notizen angehängt werden.",
+        category: "inhalte",
+        tutorial: "notizen",
+      },
+      {
+        text: "Der Datenbank-Assistent kann zu einer Frage eine private Notiz aus den Logs einer Mission erstellen und seine Quellen verlinken.",
+        category: "inhalte",
+        tutorial: "notizen",
+      },
+    ],
+  },
+  {
     version: "2.11",
     title: "Aussehen der Charaktere",
-    items: [{ text: "In der Personalakte lassen sich Größe, Gewicht sowie Haar-, Augen- und Hautfarbe festhalten; diese Angaben erscheinen auch auf der ersten Seite des Charakterbogens und im PDF.", category: "charaktere", tutorial: "charaktererschaffung" }],
+    items: [
+      {
+        text: "In der Personalakte lassen sich Größe, Gewicht sowie Haar-, Augen- und Hautfarbe festhalten; diese Angaben erscheinen auch auf der ersten Seite des Charakterbogens und im PDF.",
+        category: "charaktere",
+        tutorial: "charaktererschaffung",
+      },
+    ],
   },
   {
     version: "2.10",

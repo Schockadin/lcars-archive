@@ -9,7 +9,7 @@ vi.mock("@/lib/embeddings", async (original) => ({
 import sql from "@/lib/db";
 import { embedOne } from "@/lib/embeddingSync";
 import { upsertEmbeddings } from "@/lib/embeddings";
-import { retrieveChunks } from "@/lib/rag";
+import { retrieveChunks, retrieveMissionLogChunks } from "@/lib/rag";
 import { makeViewer } from "@/lib/visibility";
 import { PUBLIC_CONTENT_INDEX_VERSION } from "@/lib/publicContent";
 import { embeddingSourceFingerprint } from "@/lib/embeddingSource";
@@ -212,5 +212,33 @@ describe("RAG autorisiert gegen aktuelle Quellen", () => {
     expect(chunks).toHaveLength(1);
     expect(chunks[0].chunkText).toContain("Neue Sternenflotten-Textfassung");
     expect(chunks[0].chunkText).not.toContain("vertrauliche");
+  });
+});
+
+describe("Missionsbezogene RAG-Notizen", () => {
+  it("begrenzt Quellen auf die ausgewählte Mission und aktuelle Zugriffsrechte", async () => {
+    const first = await insertMission();
+    const second = await insertMission();
+    const viewer = makeViewer(12345, ["player"]);
+    const [log1] = await sql<{ id: number }[]>`
+      INSERT INTO mission_logs (slug, title, mission_id, content, source_md)
+      VALUES (${`${first.slug}-log`}, 'Erster Bericht', ${first.id}, 'Erste Mission', 'Erste Mission') RETURNING id
+    `;
+    const [log2] = await sql<{ id: number }[]>`
+      INSERT INTO mission_logs (slug, title, mission_id, content, source_md)
+      VALUES (${`${second.slug}-log`}, 'Zweiter Bericht', ${second.id}, 'Andere Mission', 'Andere Mission') RETURNING id
+    `;
+    await embedOne(sql, "mission_log", log1.id);
+    await embedOne(sql, "mission_log", log2.id);
+    const result = await retrieveMissionLogChunks(
+      first.slug,
+      "Mission",
+      viewer,
+    );
+    expect(result.map((chunk) => chunk.contentId)).toEqual([log1.id]);
+    await sql`UPDATE mission_logs SET is_draft = TRUE WHERE id = ${log1.id}`;
+    expect(
+      await retrieveMissionLogChunks(first.slug, "Mission", viewer),
+    ).toEqual([]);
   });
 });

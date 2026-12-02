@@ -33,7 +33,6 @@ import {
 export {
   NOTE_CONTENT_TYPES,
   NOTE_VISIBILITIES,
-  NOTE_MAX_LENGTH,
   isNoteContentType,
   isNoteVisibility,
   normalizeNoteBody,
@@ -76,54 +75,62 @@ interface UserNoteRow extends NoteRow {
   parent_is_draft: boolean;
 }
 
-export async function listNotesForUser(viewer: Viewer): Promise<UserNote[]> {
+export async function listNotesForUser(
+  viewer: Viewer,
+  options: { id?: number; includeBody?: boolean } = {},
+): Promise<UserNote[]> {
+  const noteId = options.id ?? null;
+  const includeBody = options.includeBody !== false;
   const rows = await sql<UserNoteRow[]>`
-    SELECT n.id, n.content_type, n.content_slug, n.author_id, n.body,
+    WITH selected_notes AS NOT MATERIALIZED (
+      SELECT * FROM content_notes WHERE (${noteId}::int IS NULL OR id = ${noteId})
+    )
+    SELECT n.id, n.content_type, n.content_slug, n.author_id, CASE WHEN ${includeBody} THEN n.body ELSE '' END AS body,
            n.visibility, n.created_at::text AS created_at,
            n.updated_at::text AS updated_at, u.name AS author_name,
            c.name AS target_label,
            c.slug AS target_slug, NULL::text AS parent_slug,
            c.player_id AS target_owner_id, c.is_draft AS target_is_draft,
            NULL::int AS parent_owner_id, false AS parent_is_draft
-    FROM content_notes n
+    FROM selected_notes n
     JOIN characters c ON n.content_type = 'character' AND c.slug = n.content_slug
     LEFT JOIN users u ON u.id = n.author_id
     WHERE c.deleted_at IS NULL AND (n.author_id = ${viewer.userId} OR n.visibility = 'group')
     UNION ALL
-    SELECT n.id, n.content_type, n.content_slug, n.author_id, n.body,
+    SELECT n.id, n.content_type, n.content_slug, n.author_id, CASE WHEN ${includeBody} THEN n.body ELSE '' END AS body,
            n.visibility, n.created_at::text, n.updated_at::text,
            u.name, m.title, m.slug, NULL::text,
            m.owner_user_id, m.is_draft, NULL::int, false
-    FROM content_notes n
+    FROM selected_notes n
     JOIN missions m ON n.content_type = 'mission' AND m.slug = n.content_slug
     LEFT JOIN users u ON u.id = n.author_id
     WHERE m.deleted_at IS NULL AND (n.author_id = ${viewer.userId} OR n.visibility = 'group')
     UNION ALL
-    SELECT n.id, n.content_type, n.content_slug, n.author_id, n.body,
+    SELECT n.id, n.content_type, n.content_slug, n.author_id, CASE WHEN ${includeBody} THEN n.body ELSE '' END AS body,
            n.visibility, n.created_at::text, n.updated_at::text,
            u.name, ml.title, ml.slug, m.slug,
            ml.owner_user_id, ml.is_draft, m.owner_user_id, m.is_draft
-    FROM content_notes n
+    FROM selected_notes n
     JOIN mission_logs ml ON n.content_type = 'mission_log' AND ml.slug = n.content_slug
     JOIN missions m ON m.id = ml.mission_id
     LEFT JOIN users u ON u.id = n.author_id
     WHERE ml.deleted_at IS NULL AND m.deleted_at IS NULL
       AND (n.author_id = ${viewer.userId} OR n.visibility = 'group')
     UNION ALL
-    SELECT n.id, n.content_type, n.content_slug, n.author_id, n.body,
+    SELECT n.id, n.content_type, n.content_slug, n.author_id, CASE WHEN ${includeBody} THEN n.body ELSE '' END AS body,
            n.visibility, n.created_at::text, n.updated_at::text,
            u.name, a.title, a.slug, NULL::text,
            a.owner_user_id, a.is_draft, NULL::int, false
-    FROM content_notes n
+    FROM selected_notes n
     JOIN archive_entries a ON n.content_type = 'archive' AND a.slug = n.content_slug
     LEFT JOIN users u ON u.id = n.author_id
     WHERE a.deleted_at IS NULL AND (n.author_id = ${viewer.userId} OR n.visibility = 'group')
     UNION ALL
-    SELECT n.id, n.content_type, n.content_slug, n.author_id, n.body,
+    SELECT n.id, n.content_type, n.content_slug, n.author_id, CASE WHEN ${includeBody} THEN n.body ELSE '' END AS body,
            n.visibility, n.created_at::text, n.updated_at::text,
            u.name, 'Ohne Eintrag', ''::text, NULL::text,
            n.author_id, false, NULL::int, false
-    FROM content_notes n
+    FROM selected_notes n
     LEFT JOIN users u ON u.id = n.author_id
     WHERE n.content_type = 'standalone'
       AND (n.author_id = ${viewer.userId} OR n.visibility = 'group')
@@ -139,9 +146,9 @@ export async function listNotesForUser(viewer: Viewer): Promise<UserNote[]> {
       (!row.parent_is_draft || canViewMissionDraft(true, viewer))
     );
   });
-  const html = await Promise.all(
-    visible.map((row) => markdownToHtml(row.body)),
-  );
+  const html = includeBody
+    ? await Promise.all(visible.map((row) => markdownToHtml(row.body)))
+    : visible.map(() => "");
   return visible.map((row, index) => ({
     id: row.id,
     body: row.body,

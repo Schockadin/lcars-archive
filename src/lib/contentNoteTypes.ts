@@ -15,10 +15,6 @@ export type NoteContentType = (typeof NOTE_CONTENT_TYPES)[number];
 export const NOTE_VISIBILITIES = ["private", "group"] as const;
 export type NoteVisibility = (typeof NOTE_VISIBILITIES)[number];
 
-// Obergrenze wie bei den übrigen Freitextfeldern — verhindert, dass ein
-// versehentlich eingefügter Roman in der Zeile landet.
-export const NOTE_MAX_LENGTH = 4000;
-
 export interface ContentNote {
   id: number;
   // Rohtext (Markdown), wie er gespeichert ist.
@@ -43,10 +39,10 @@ export function isNoteVisibility(v: string): v is NoteVisibility {
   return (NOTE_VISIBILITIES as readonly string[]).includes(v);
 }
 
-// Kürzt und normalisiert den Text. Gibt null zurück, wenn nach dem Trimmen
+// Normalisiert den Text. Gibt null zurück, wenn nach dem Trimmen
 // nichts übrig bleibt — leere Notizen werden nicht gespeichert.
 export function normalizeNoteBody(raw: string): string | null {
   const body = raw.replace(/\r\n/g, "\n").trim();
   if (!body) return null;
-  return body.slice(0, NOTE_MAX_LENGTH);
+  return body;
 }

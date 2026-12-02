@@ -189,6 +189,15 @@ export const DB_TABLE_COLUMNS = {
     "created_at",
     "updated_at",
   ],
+  content_note_comments: ["id", "note_id", "author_id", "body", "created_at"],
+  content_note_attachments: [
+    "id",
+    "note_id",
+    "file_name",
+    "data",
+    "size_bytes",
+    "created_at",
+  ],
   content_revisions: [
     "id",
     "content_type",
@@ -474,6 +483,8 @@ export function tableColumns(table: TableName): readonly string[] {
 // Schreibzugriff sperrt PROTECTED_WRITE_TABLES).
 export const HIDDEN_FROM_VIEW: readonly TableName[] = [
   "password_setup_tokens",
+  // Binärdaten gehören nicht in den Tabellen-Browser.
+  "content_note_attachments",
   // Das personenbezogene Leseprotokoll wird nicht in der Tabellenübersicht
   // aufgeführt; das dedizierte Dashboard prüft admin.access.
   "content_view_events",
@@ -550,6 +561,8 @@ export const BACKUP_TABLES = [
   "content_images",
   "user_images",
   "content_notes",
+  "content_note_comments",
+  "content_note_attachments",
   "content_revisions",
   "editor_drafts",
   "content_deletions",
@@ -611,4 +624,3 @@ export const BACKUP_EXCLUDED_TABLES = [
 ] as const satisfies readonly TableName[];
 
 export type BackupTableName = (typeof BACKUP_TABLES)[number];
-

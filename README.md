@@ -106,12 +106,20 @@ Admin-Panel) sichert seither den laufenden Datenbestand — siehe
 - **Notizen & Kommentare** — an Charakteren, Missionen, Logbüchern und
   Datenbank-Einträgen können eingeloggte Personen Notizen hinterlegen: mit
   Sichtbarkeit `private` (nur der Autor, auch für die Moderation unsichtbar)
-  oder `group` (alle Angemeldeten, als Diskussion am Eintrag). Beides liegt in
+  oder `group` (Angemeldete mit Zugriff auf den zugeordneten Eintrag; freie
+  Gruppennotizen sehen alle Angemeldeten). Beides liegt in
   einer Tabelle `content_notes`, verknüpft über `(content_type, content_slug)`
   wie `content_follows`; Datenzugriff in `src/lib/contentNotes.ts`, das
   Client-Panel in `src/app/_shared/NotesPanel.tsx`. Gruppen-Notizen darf
   zusätzlich `content.moderate` löschen, private nie; beim endgültigen Löschen
   eines Inhalts räumt `purgeContent.ts` sie mit ab.
+  Gruppennotizen können kommentiert werden; Dateien und Bilder bis 5 MB je
+  Datei lassen sich an bearbeitbare Notizen anhängen und werden mit ihnen
+  gelöscht. Die Bytes liegen in der Datenbank und werden im DB-Backup gesichert.
+  Unter „Meine Notizen“ kann der Datenbank-Assistent mit `rag.use` eine private,
+  quellenverlinkte Notiz zu einer Frage aus den sichtbaren, indizierten Logs
+  einer Mission erstellen. Die frühere 4.000-Zeichen-Grenze entfällt; pro
+  Server-Action-Anfrage gilt weiterhin das technische Limit von 10 MB.
 - **„Meine Inhalte" als eine Liste** (`/user/content`) — Abschnittsüberschrift
   je Kategorie, Schiene, Karte: derselbe Aufbau wie Chronologie und Datenbank
   (`ChronoRow`/`ChronoCard`), statt fünf einzeln aufklappbarer `LcarsDataRow`s.
@@ -2289,6 +2297,14 @@ Rollen-Hochstufungs-Bug verursacht). Datenverändernde bzw. einmalige Schritte
 (Backfills, Seeds, Constraint-Wechsel) liegen pro Pull Request in einer eigenen
 `scripts/migrate-pr<NN>.sql`, die nach dem Merge einmalig gegen die Produktions-
 DB ausgeführt wird.
+
+Für PR #126 muss vor dem Deploy `scripts/migrate-notes-overhaul.sql` auf der
+Produktionsdatenbank ausgeführt werden. Es legt die Tabellen für Kommentare und
+Anhänge an. Ohne diese Migration funktionieren die neuen Notizfunktionen nicht:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/migrate-notes-overhaul.sql
+```
 
 Für PR #117 muss vor dem Deploy `scripts/migrate-pr117.sql` ausgeführt werden.
 Die Tabelle `campaign_rule_modules` wird auf der Kampagnen- und Charakterseite

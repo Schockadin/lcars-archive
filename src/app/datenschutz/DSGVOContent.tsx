@@ -262,8 +262,10 @@ export default function DSGVOContent({ year }: { year: number }) {
           Zeitpunkt und die gewählte Sichtbarkeit. Eine Notiz mit der
           Sichtbarkeit „Nur ich“ ist ausschließlich für den schreibenden Account
           abrufbar — auch Spielleitung und Administration sehen sie nicht. Eine
-          Notiz „Für die Runde“ ist für alle angemeldeten Personen sichtbar und
-          kann zusätzlich von der Inhalts-Moderation entfernt werden
+          Notiz „Für die Runde“ ist für angemeldete Personen sichtbar, die den
+          zugeordneten Eintrag sehen dürfen; ohne Zuordnung ist sie für alle
+          angemeldeten Personen sichtbar. Sie kann zusätzlich von der
+          Inhalts-Moderation entfernt werden
           (Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO — Erfüllung des
           Nutzungsverhältnisses der Kampagne). Eigene Notizen lassen sich
           jederzeit selbst löschen; mit dem Konto werden alle eigenen Notizen
@@ -272,6 +274,17 @@ export default function DSGVOContent({ year }: { year: number }) {
           Löschen durch den Account bestehen. Die Such-, Filter- und
           Sortierauswahl der persönlichen Notizübersicht bleibt im Browser und
           wird nicht dauerhaft gespeichert.
+        </p>
+        <p>
+          Zu Gruppennotizen können angemeldete Personen Kommentare schreiben;
+          dabei werden Text, Account und Zeitpunkt gespeichert. Notizen können
+          Dateien enthalten, die in der Datenbank gespeichert werden und denselben
+          Sichtbarkeitsregeln wie die Notiz unterliegen. Beim Löschen der Notiz werden ihre Kommentare und
+          Anhänge ebenfalls gelöscht. Bei der optionalen Erstellung einer Notiz
+          mit dem Datenbank-Assistenten werden die Frage und passende, für den
+          anfragenden Account sichtbare Ausschnitte aus Missionslogs an die für
+          den Assistenten eingesetzten Dienste übertragen. Die generierte Notiz
+          wird zunächst privat gespeichert.
         </p>
         <p>
           Beim Bearbeiten von Charakteren, Missionen, Logbüchern und

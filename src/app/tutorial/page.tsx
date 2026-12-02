@@ -891,8 +891,25 @@ export default function TutorialPage() {
                 Notiz sieht: <strong>„Nur ich“</strong> legt einen persönlichen
                 Merkzettel an, den niemand sonst zu Gesicht bekommt — auch die
                 Spielleitung nicht. <strong>„Für die Runde“</strong> schreibt
-                einen Kommentar, den alle angemeldeten Personen lesen können; so
-                lässt sich direkt am Eintrag über ihn diskutieren.
+                eine Notiz, die angemeldete Personen mit Zugriff auf den Eintrag
+                lesen können; so lässt sich direkt am Eintrag diskutieren. Freie
+                Gruppennotizen sehen alle angemeldeten Personen.
+              </p>
+              <p>
+                Zu Notizen für die Runde können angemeldete Personen Kommentare
+                schreiben. An eigene Notizen und an moderierbare Gruppennotizen
+                lassen sich Dateien und Bilder bis 5 MB je Datei anhängen. Die
+                Anhänge sind für dieselben Personen wie die Notiz sichtbar und
+                werden beim Löschen der Notiz entfernt.
+              </p>
+              <p>
+                Unter „Meine Notizen“ erstellt der Datenbank-Assistent auf Wunsch
+                eine private Notiz zu einer Frage aus den durchsuchbaren Logs
+                einer ausgewählten Mission. Dafür benötigst du die Berechtigung
+                für den Assistenten und einen aktuellen Suchindex. Er verlinkt
+                die verwendeten Quellen; prüfe die generierten Aussagen anhand
+                dieser Quellen. Notiztexte werden nicht mehr nach 4.000 Zeichen
+                abgeschnitten; pro Speichervorgang gelten technisch 10 MB.
               </p>
               <p>
                 Der Bereich klappt auf und zu — genau wie{" "}

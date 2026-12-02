@@ -13,7 +13,6 @@ const {
   normalizeNoteBody,
   NOTE_CONTENT_TYPES,
   NOTE_VISIBILITIES,
-  NOTE_MAX_LENGTH,
 } = await import("./contentNotes");
 
 describe("Typen und Sichtbarkeiten", () => {
@@ -48,9 +47,9 @@ describe("normalizeNoteBody", () => {
     expect(normalizeNoteBody("   \n  ")).toBeNull();
   });
 
-  it("kappt überlange Texte auf die Obergrenze", () => {
-    const long = "x".repeat(NOTE_MAX_LENGTH + 500);
-    expect(normalizeNoteBody(long)?.length).toBe(NOTE_MAX_LENGTH);
+  it("erhält lange Texte vollständig", () => {
+    const long = "x".repeat(100_000);
+    expect(normalizeNoteBody(long)).toBe(long);
   });
 
   it("lässt normalen Text unverändert", () => {

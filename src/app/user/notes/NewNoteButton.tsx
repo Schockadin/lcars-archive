@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ModalOverlay from "@/components/ModalOverlay";
-import { NOTE_MAX_LENGTH, type NoteVisibility } from "@/lib/contentNoteTypes";
+import { type NoteVisibility } from "@/lib/contentNoteTypes";
 import type { NoteTarget } from "@/lib/contentNotes";
 import { CONTENT_TYPES } from "@/lib/contentTypeFormat";
 import { createMyNoteAction, getNoteTargetsAction } from "./actions";
@@ -148,7 +148,6 @@ export default function NewNoteButton({
               <textarea
                 className="lcars-input min-h-[220px]"
                 required
-                maxLength={NOTE_MAX_LENGTH}
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
               />
