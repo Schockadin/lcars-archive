@@ -106,7 +106,8 @@ Admin-Panel) sichert seither den laufenden Datenbestand — siehe
 - **Notizen & Kommentare** — an Charakteren, Missionen, Logbüchern und
   Datenbank-Einträgen können eingeloggte Personen Notizen hinterlegen: mit
   Sichtbarkeit `private` (nur der Autor, auch für die Moderation unsichtbar)
-  oder `group` (alle Angemeldeten, als Diskussion am Eintrag). Beides liegt in
+  oder `group` (Angemeldete mit Zugriff auf den zugeordneten Eintrag; freie
+  Gruppennotizen sehen alle Angemeldeten). Beides liegt in
   einer Tabelle `content_notes`, verknüpft über `(content_type, content_slug)`
   wie `content_follows`; Datenzugriff in `src/lib/contentNotes.ts`, das
   Client-Panel in `src/app/_shared/NotesPanel.tsx`. Gruppen-Notizen darf

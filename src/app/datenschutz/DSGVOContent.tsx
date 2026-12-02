@@ -262,8 +262,10 @@ export default function DSGVOContent({ year }: { year: number }) {
           Zeitpunkt und die gewählte Sichtbarkeit. Eine Notiz mit der
           Sichtbarkeit „Nur ich“ ist ausschließlich für den schreibenden Account
           abrufbar — auch Spielleitung und Administration sehen sie nicht. Eine
-          Notiz „Für die Runde“ ist für alle angemeldeten Personen sichtbar und
-          kann zusätzlich von der Inhalts-Moderation entfernt werden
+          Notiz „Für die Runde“ ist für angemeldete Personen sichtbar, die den
+          zugeordneten Eintrag sehen dürfen; ohne Zuordnung ist sie für alle
+          angemeldeten Personen sichtbar. Sie kann zusätzlich von der
+          Inhalts-Moderation entfernt werden
           (Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO — Erfüllung des
           Nutzungsverhältnisses der Kampagne). Eigene Notizen lassen sich
           jederzeit selbst löschen; mit dem Konto werden alle eigenen Notizen

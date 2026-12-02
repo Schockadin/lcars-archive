@@ -891,8 +891,9 @@ export default function TutorialPage() {
                 Notiz sieht: <strong>„Nur ich“</strong> legt einen persönlichen
                 Merkzettel an, den niemand sonst zu Gesicht bekommt — auch die
                 Spielleitung nicht. <strong>„Für die Runde“</strong> schreibt
-                einen Kommentar, den alle angemeldeten Personen lesen können; so
-                lässt sich direkt am Eintrag über ihn diskutieren.
+                eine Notiz, die angemeldete Personen mit Zugriff auf den Eintrag
+                lesen können; so lässt sich direkt am Eintrag diskutieren. Freie
+                Gruppennotizen sehen alle angemeldeten Personen.
               </p>
               <p>
                 Zu Notizen für die Runde können angemeldete Personen Kommentare
