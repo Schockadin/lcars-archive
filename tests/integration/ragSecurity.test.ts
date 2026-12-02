@@ -9,7 +9,11 @@ vi.mock("@/lib/embeddings", async (original) => ({
 import sql from "@/lib/db";
 import { embedOne } from "@/lib/embeddingSync";
 import { upsertEmbeddings } from "@/lib/embeddings";
-import { retrieveChunks, retrieveMissionLogChunks } from "@/lib/rag";
+import {
+  retrieveChunks,
+  retrieveMissionLogChunks,
+  retrieveSessionLogChunks,
+} from "@/lib/rag";
 import { makeViewer } from "@/lib/visibility";
 import { PUBLIC_CONTENT_INDEX_VERSION } from "@/lib/publicContent";
 import { embeddingSourceFingerprint } from "@/lib/embeddingSource";
@@ -239,6 +243,52 @@ describe("Missionsbezogene RAG-Notizen", () => {
     await sql`UPDATE mission_logs SET is_draft = TRUE WHERE id = ${log1.id}`;
     expect(
       await retrieveMissionLogChunks(first.slug, "Mission", viewer),
+    ).toEqual([]);
+  });
+});
+
+describe("Session-Logs in Missionsnotizen", () => {
+  it("sucht aktuelle öffentliche Blöcke der gewählten Mission und respektiert Entwurfsrechte", async () => {
+    const first = await insertMission();
+    const second = await insertMission();
+    await sql`INSERT INTO mission_synopsis_blocks (mission_id, ingame_date, body_md) VALUES
+      (${first.id}, '2401-01-01', 'Politische Gespräche mit dem Rat. <!-- private --> GM-GEHEIMNIS'),
+      (${second.id}, '2401-01-02', 'Politische Geheimnisse einer anderen Mission.')`;
+    const viewer = makeViewer(111, ["player"]);
+    let chunks = await retrieveSessionLogChunks(
+      first.slug,
+      "politische Lage",
+      viewer,
+    );
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0].chunkText).toContain("Politische");
+    expect(chunks[0].chunkText).not.toContain("GM-GEHEIMNIS");
+    expect(chunks[0].href).toContain("#mission-synopsis-");
+    await sql`UPDATE mission_synopsis_blocks SET body_md = 'Neuer politischer Rat' WHERE mission_id = ${first.id}`;
+    chunks = await retrieveSessionLogChunks(
+      first.slug,
+      "politischer Rat",
+      viewer,
+    );
+    expect(chunks[0].chunkText).toContain("Neuer politischer Rat");
+    await sql`UPDATE missions SET is_draft = true WHERE id = ${first.id}`;
+    expect(
+      await retrieveSessionLogChunks(first.slug, "politischer Rat", viewer),
+    ).toEqual([]);
+    expect(
+      await retrieveSessionLogChunks(
+        first.slug,
+        "politischer Rat",
+        makeViewer(112, ["gm"]),
+      ),
+    ).toHaveLength(1);
+    await sql`DELETE FROM mission_synopsis_blocks WHERE mission_id = ${first.id}`;
+    expect(
+      await retrieveSessionLogChunks(
+        first.slug,
+        "politischer Rat",
+        makeViewer(112, ["gm"]),
+      ),
     ).toEqual([]);
   });
 });

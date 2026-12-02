@@ -6,6 +6,7 @@ import { escapeLikePattern } from "@/lib/search";
 import type { Viewer } from "@/lib/visibility";
 import { PUBLIC_CONTENT_INDEX_VERSION } from "@/lib/publicContent";
 import { embeddingSourceFingerprint } from "@/lib/embeddingSource";
+import { missionHref } from "@/lib/contentRoutes";
 
 // Retrieval- + Generation-Pipeline des RAG-Systems.
 //   1. Frage → OpenAI-Embedding (dieselben 1536 Dimensionen wie der Index).
@@ -31,8 +32,10 @@ export const RETRIEVAL_LIMIT = 10;
 const VECTOR_LIMIT = 8;
 const KEYWORD_LIMIT = 5;
 
+export type RagContentType = EmbeddingContentType | "session_log";
+
 export interface RetrievedChunk {
-  contentType: EmbeddingContentType;
+  contentType: RagContentType;
   contentId: number;
   chunkText: string;
   title: string | null;
@@ -43,7 +46,7 @@ export interface RetrievedChunk {
 
 // Eine Quelle (dedupliziert je Inhalt) für die Anzeige unter der Antwort.
 export interface RagSource {
-  contentType: EmbeddingContentType;
+  contentType: RagContentType;
   title: string;
   href: string | null;
 }
@@ -302,13 +305,86 @@ export async function retrieveChunks(
   }));
 }
 
+// Session-Zusammenfassungen werden direkt aus der aktuellen Datenbank gelesen.
+// Die Volltextsuche nutzt nur den öffentlichen Teil und dieselben Missionsrechte
+// wie die Chronik; sie benötigt weder einen Backfill noch asynchrone Embeddings.
+export async function retrieveSessionLogChunks(
+  missionSlug: string,
+  question: string,
+  viewer: Viewer,
+): Promise<RetrievedChunk[]> {
+  const terms = extractQueryTerms(question).join(" OR ");
+  const canViewDraft =
+    viewer.permissions.includes("missions.manage") ||
+    viewer.permissions.includes("content.view_all");
+  const rows = await sql<
+    { id: number; ingame_date: string; snippet: string }[]
+  >`
+    WITH search AS (SELECT websearch_to_tsquery('german', ${terms}) AS query),
+    visible AS (
+      SELECT b.id, b.ingame_date, split_part(b.body_md, '<!-- private -->', 1) AS body
+      FROM mission_synopsis_blocks b JOIN missions m ON m.id = b.mission_id
+      WHERE m.slug = ${missionSlug} AND m.deleted_at IS NULL
+        AND (NOT m.is_draft OR ${canViewDraft})
+    )
+    SELECT v.id, v.ingame_date::text AS ingame_date,
+      CASE WHEN to_tsvector('german', v.body) @@ search.query
+        THEN ts_headline('german', v.body, search.query,
+          'StartSel=, StopSel=, MaxWords=160, MinWords=60, MaxFragments=2')
+        ELSE left(v.body, 1600) END AS snippet
+    FROM visible v CROSS JOIN search
+    WHERE btrim(v.body) <> ''
+    ORDER BY ts_rank(to_tsvector('german', v.body), search.query) DESC, v.ingame_date DESC, v.id DESC
+    LIMIT ${RETRIEVAL_LIMIT}
+  `;
+  return rows.map((row) => ({
+    contentType: "session_log",
+    contentId: row.id,
+    chunkText: row.snippet,
+    title: `Session-Log ${row.ingame_date}`,
+    slug: missionSlug,
+    href: `${missionHref(missionSlug)}#mission-synopsis-${row.id}`,
+    distance: 0,
+  }));
+}
+
+// Mischt beide Quellenarten; bei nur einer Art steht ihr das ganze Budget zu.
+export function combineMissionNoteChunks(
+  logs: RetrievedChunk[],
+  sessions: RetrievedChunk[],
+  question = "",
+): RetrievedChunk[] {
+  const sessionCount = Math.min(
+    sessions.length,
+    logs.length ? 5 : RETRIEVAL_LIMIT,
+  );
+  return [
+    ...sessions.slice(0, sessionCount),
+    ...logs.slice(0, RETRIEVAL_LIMIT - sessionCount),
+  ].map((chunk) => {
+    const text = chunk.chunkText;
+    const lower = text.toLocaleLowerCase("de");
+    const positions = extractQueryTerms(question)
+      .map((term) => lower.indexOf(term))
+      .filter((index) => index >= 0);
+    const start = positions.length
+      ? Math.max(0, Math.min(...positions) - 500)
+      : 0;
+    return { ...chunk, chunkText: text.slice(start, start + 1600) };
+  });
+}
+
 // Semantische Suche ausschließlich in aktuellen, sichtbaren Logs der Mission.
 export async function retrieveMissionLogChunks(
   missionSlug: string,
   question: string,
   viewer: Viewer,
 ): Promise<RetrievedChunk[]> {
-  const vec = toVectorLiteral(await generateEmbedding(question));
+  const [embedding, sessions] = await Promise.all([
+    generateEmbedding(question),
+    retrieveSessionLogChunks(missionSlug, question, viewer),
+  ]);
+  const vec = toVectorLiteral(embedding);
   const rbac = rbacFilter(viewer);
   const rows = await sql<RetrievalRow[]>`
     SELECT e.id, e.content_type, e.content_id, e.chunk_text, e.title, e.slug, e.href,
@@ -320,15 +396,18 @@ export async function retrieveMissionLogChunks(
     ORDER BY e.embedding <=> ${vec}::vector ASC
     LIMIT ${RETRIEVAL_LIMIT}
   `;
-  return rows.map((r) => ({
-    contentType: r.content_type,
-    contentId: r.content_id,
-    chunkText: r.chunk_text,
-    title: r.title,
-    slug: r.slug,
-    href: r.href,
-    distance: Number(r.distance),
-  }));
+  const logs = rows.map(
+    (r): RetrievedChunk => ({
+      contentType: r.content_type,
+      contentId: r.content_id,
+      chunkText: r.chunk_text,
+      title: r.title,
+      slug: r.slug,
+      href: r.href,
+      distance: Number(r.distance),
+    }),
+  );
+  return combineMissionNoteChunks(logs, sessions, question);
 }
 
 // Dedupliziert die Chunks zu Quellen (ein Eintrag je Inhalt, erste = beste

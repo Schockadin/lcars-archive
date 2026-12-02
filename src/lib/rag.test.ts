@@ -4,6 +4,7 @@ import {
   sourcesFromChunks,
   buildContextText,
   extractQueryTerms,
+  combineMissionNoteChunks,
 } from "./rag";
 import { makeViewer, type Viewer } from "./visibility";
 import type { RetrievedChunk } from "./rag";
@@ -47,21 +48,32 @@ describe("chunkAllowedForViewer — veröffentlicht", () => {
 
 describe("chunkAllowedForViewer — Entwürfe", () => {
   it("einen fremden Entwurf sieht weder anonym noch ein Spieler noch die Spielleitung", () => {
-    expect(chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), anon)).toBe(false);
-    expect(chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), player)).toBe(false);
-    expect(chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), gm)).toBe(false);
+    expect(
+      chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), anon),
+    ).toBe(false);
+    expect(
+      chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), player),
+    ).toBe(false);
+    expect(chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), gm)).toBe(
+      false,
+    );
   });
 
   it("den eigenen Entwurf sieht der Owner", () => {
     expect(
-      chunkAllowedForViewer(row({ isDraft: true, ownerId: player.userId }), player),
+      chunkAllowedForViewer(
+        row({ isDraft: true, ownerId: player.userId }),
+        player,
+      ),
     ).toBe(true);
   });
 
   it("einen fremden Entwurf sieht, wer content.view_all hat", () => {
     // Der eine Bypass — die Administration muss Inhalte auch verwalten
     // können; im RAG-Kontext heißt das: sie darf sie auch zitiert bekommen.
-    expect(chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), admin)).toBe(true);
+    expect(
+      chunkAllowedForViewer(row({ isDraft: true, ownerId: 99 }), admin),
+    ).toBe(true);
   });
 });
 
@@ -81,12 +93,31 @@ function chunk(over: Partial<RetrievedChunk>): RetrievedChunk {
 describe("sourcesFromChunks", () => {
   it("dedupliziert je Inhalt (content_type + id)", () => {
     const sources = sourcesFromChunks([
-      chunk({ contentType: "character", contentId: 1, title: "Kirk", href: "/characters/kirk" }),
-      chunk({ contentType: "character", contentId: 1, title: "Kirk", href: "/characters/kirk" }),
-      chunk({ contentType: "mission", contentId: 1, title: "Mission", href: "/chronologie/mission/m" }),
+      chunk({
+        contentType: "character",
+        contentId: 1,
+        title: "Kirk",
+        href: "/characters/kirk",
+      }),
+      chunk({
+        contentType: "character",
+        contentId: 1,
+        title: "Kirk",
+        href: "/characters/kirk",
+      }),
+      chunk({
+        contentType: "mission",
+        contentId: 1,
+        title: "Mission",
+        href: "/chronologie/mission/m",
+      }),
     ]);
     expect(sources).toHaveLength(2);
-    expect(sources[0]).toEqual({ contentType: "character", title: "Kirk", href: "/characters/kirk" });
+    expect(sources[0]).toEqual({
+      contentType: "character",
+      title: "Kirk",
+      href: "/characters/kirk",
+    });
   });
 
   it("fällt bei fehlendem Titel auf 'Unbenannt' zurück", () => {
@@ -97,7 +128,9 @@ describe("sourcesFromChunks", () => {
 
 describe("extractQueryTerms", () => {
   it("zieht inhaltstragende Begriffe, ohne Stoppwörter/kurze Wörter", () => {
-    const terms = extractQueryTerms("Was wissen wir über die Tholianer und ihre Schiffe?");
+    const terms = extractQueryTerms(
+      "Was wissen wir über die Tholianer und ihre Schiffe?",
+    );
     expect(terms).toContain("tholianer");
     expect(terms).toContain("schiffe");
     // Stoppwörter/kurze Wörter fallen raus.
@@ -133,5 +166,42 @@ describe("buildContextText", () => {
 
   it("leerer Kontext meldet keinen Treffer", () => {
     expect(buildContextText([])).toContain("Kein passender");
+  });
+});
+
+describe("Kontext für Missionsnotizen", () => {
+  it("berücksichtigt beide Quellenarten und begrenzt den Kontext", () => {
+    const logs = Array.from({ length: 10 }, (_, i) =>
+      chunk({
+        contentType: "mission_log",
+        contentId: i,
+        chunkText: "x".repeat(5000),
+      }),
+    );
+    const sessions = Array.from({ length: 5 }, (_, i) =>
+      chunk({
+        contentType: "session_log",
+        contentId: i,
+        chunkText: "y".repeat(2000),
+      }),
+    );
+    const combined = combineMissionNoteChunks(logs, sessions);
+    expect(
+      combined.filter((entry) => entry.contentType === "session_log"),
+    ).toHaveLength(5);
+    expect(
+      combined.filter((entry) => entry.contentType === "mission_log"),
+    ).toHaveLength(5);
+    expect(combined.every((entry) => entry.chunkText.length <= 1600)).toBe(
+      true,
+    );
+    expect(combineMissionNoteChunks([], sessions)).toHaveLength(5);
+    expect(combineMissionNoteChunks(logs, [])).toHaveLength(10);
+    const longLog = chunk({
+      chunkText: `${"x".repeat(1800)} politische Lage ${"y".repeat(1000)}`,
+    });
+    expect(
+      combineMissionNoteChunks([longLog], [], "politische Lage")[0].chunkText,
+    ).toContain("politische Lage");
   });
 });

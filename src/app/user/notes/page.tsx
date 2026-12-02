@@ -4,6 +4,9 @@ import HelpHeading from "@/components/help/HelpHeading";
 import { getMyNotesAction } from "./actions";
 import UserNotesBrowser from "./UserNotesBrowser";
 
+// Die KI-Anfrage läuft als Server Action auf dieser Seite.
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: "Meine Notizen",
   robots: { index: false, follow: false },
