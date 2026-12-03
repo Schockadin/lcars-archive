@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   messages: vi.fn(),
   stream: vi.fn(),
   sources: vi.fn(),
+  logError: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({ default: m.sql }));
 vi.mock("@/app/user/dal", () => ({ requireOwnUser: m.user }));
@@ -27,6 +28,7 @@ vi.mock("@/lib/contentNotes", () => ({
   listNoteTargetsForUser: m.targets,
   addUserNote: m.add,
 }));
+vi.mock("@/lib/errorLog", () => ({ logCaughtError: m.logError }));
 vi.mock("@/lib/ragLimiter", () => ({ checkAndRecordRagRequest: m.limit }));
 vi.mock("@/lib/rag", () => ({
   hasRagConfig: m.config,
@@ -100,12 +102,47 @@ describe("Notizanhänge und Missionssuche", () => {
   it("speichert die Antwort mit Quellen als private Missionsnotiz", async () => {
     expect(await createMissionRagNoteAction("m", "Was geschah?")).toEqual({});
     expect(m.retrieve).toHaveBeenCalledWith("m", "Was geschah?", { userId: 1 });
+    expect(m.stream).toHaveBeenCalledWith([], { maxTokens: 600 });
     expect(m.add).toHaveBeenCalledWith(
       { userId: 1 },
       expect.stringContaining("/chronologie/mission/m/log"),
       "private",
       { type: "mission", slug: "m" },
     );
+  });
+  it("erstellt auch aus Session-Logs allein eine private Notiz mit Quelle", async () => {
+    m.retrieve.mockResolvedValue([
+      { contentType: "session_log", chunkText: "Fakten" },
+    ]);
+    m.sources.mockReturnValue([
+      {
+        title: "Session-Log",
+        href: "/chronologie/mission/m#mission-synopsis-4",
+      },
+    ]);
+    expect(await createMissionRagNoteAction("m", "Frage")).toEqual({});
+    expect(m.messages).toHaveBeenCalledWith(
+      expect.stringContaining("Einsatzberichte und Session-Logs"),
+      expect.any(Array),
+    );
+    expect(m.add).toHaveBeenCalledWith(
+      { userId: 1 },
+      expect.stringContaining("#mission-synopsis-4"),
+      "private",
+      { type: "mission", slug: "m" },
+    );
+  });
+  it("protokolliert Fehler der Generierung ohne eine Notiz anzulegen", async () => {
+    const error = new Error("KI nicht erreichbar");
+    m.retrieve.mockRejectedValue(error);
+    expect(await createMissionRagNoteAction("m", "Frage")).toHaveProperty(
+      "error",
+    );
+    expect(m.logError).toHaveBeenCalledWith(
+      error,
+      "user/notes:createMissionRagNoteAction",
+    );
+    expect(m.add).not.toHaveBeenCalled();
   });
   it("legt bei fehlenden Treffern keine Notiz an", async () => {
     m.retrieve.mockResolvedValue([]);

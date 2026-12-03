@@ -21,6 +21,7 @@ import {
   streamAnswer,
 } from "@/lib/rag";
 import { checkAndRecordRagRequest } from "@/lib/ragLimiter";
+import { logCaughtError } from "@/lib/errorLog";
 
 async function ownViewer() {
   const user = await requireOwnUser();
@@ -263,14 +264,16 @@ export async function createMissionRagNoteAction(
     );
     if (!chunks.length)
       return {
-        error:
-          "Keine durchsuchbaren Missionslogs gefunden. Bitte die Logs zuerst indizieren.",
+        error: "Keine durchsuchbaren Missions- oder Session-Logs gefunden.",
       };
     const messages = buildMessages(
-      `Erstelle eine sachliche Notiz zu: ${question.trim()}. Nutze ausschließlich die bereitgestellten Einsatzberichte.`,
+      `Erstelle eine sachliche Notiz zu: ${question.trim()}. Nutze ausschließlich die bereitgestellten Einsatzberichte und Session-Logs.`,
       chunks,
     );
-    const stream = await streamAnswer(messages);
+    // Die Action wartet auf die vollständige Antwort. Ein begrenztes
+    // Ausgabe-Budget hält bei langen Missionslogs mehr Zeit für Suche und
+    // Speichern innerhalb der Plattformlaufzeit frei.
+    const stream = await streamAnswer(messages, { maxTokens: 600 });
     let answer = "";
     const reader = stream.getReader();
     while (true) {
@@ -297,7 +300,10 @@ export async function createMissionRagNoteAction(
     );
     revalidatePath("/user/notes");
     return {};
-  } catch {
-    return { error: "Die Notiz konnte nicht erzeugt werden." };
+  } catch (error) {
+    await logCaughtError(error, "user/notes:createMissionRagNoteAction");
+    return {
+      error: "Die Notiz konnte nicht erzeugt werden. Bitte versuche es erneut.",
+    };
   }
 }

@@ -101,8 +101,10 @@ export default function ImpressumContent() {
           und als Markdown oder PDF exportiert werden. Interne Textabschnitte
           hinter der Markierung <code>{"<!-- private -->"}</code> werden in
           öffentlichen Ansichten, Link-Vorschauen, Suchergebnissen, Exporten
-          und dem Datenbank-Assistenten ausgelassen. In autorisierten
-          Bearbeitungsformularen bleibt der vollständige Text erhalten.
+          und dem Datenbank-Assistenten ausgelassen. Das gilt auch für
+          Session-Log-Ausschnitte in automatisch erstellten Missionsnotizen.
+          In autorisierten Bearbeitungsformularen bleibt der vollständige Text
+          erhalten.
         </p>
 
         <h2>Haftung für Inhalte</h2>

@@ -147,6 +147,17 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.13",
+    title: "Session-Logs in Missionsnotizen",
+    items: [
+      {
+        text: "Der Datenbank-Assistent berücksichtigt für Missionsnotizen auch Session-Logs und verlinkt auf die verwendeten Einträge.",
+        category: "inhalte",
+        tutorial: "notizen",
+      },
+    ],
+  },
+  {
     version: "2.12",
     title: "Erweiterte Notizen",
     items: [

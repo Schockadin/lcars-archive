@@ -282,9 +282,11 @@ export default function DSGVOContent({ year }: { year: number }) {
           Sichtbarkeitsregeln wie die Notiz unterliegen. Beim Löschen der Notiz werden ihre Kommentare und
           Anhänge ebenfalls gelöscht. Bei der optionalen Erstellung einer Notiz
           mit dem Datenbank-Assistenten werden die Frage und passende, für den
-          anfragenden Account sichtbare Ausschnitte aus Missionslogs an die für
-          den Assistenten eingesetzten Dienste übertragen. Die generierte Notiz
-          wird zunächst privat gespeichert.
+          anfragenden Account sichtbare Ausschnitte aus Einsatzberichten und
+          Session-Logs an Cloudflare Workers AI übertragen; die Frage wird für
+          die Suche zusätzlich an OpenAI übermittelt. Text hinter der Markierung
+          <code>{"<!-- private -->"}</code> wird dabei ausgeschlossen. Die
+          generierte Notiz wird zunächst privat gespeichert.
         </p>
         <p>
           Beim Bearbeiten von Charakteren, Missionen, Logbüchern und

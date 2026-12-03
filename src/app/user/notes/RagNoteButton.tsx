@@ -60,8 +60,9 @@ export default function RagNoteButton({
           onClose={() => setOpen(false)}
         >
           <p>
-            Der Datenbank-Assistent durchsucht sichtbare, indizierte Logs dieser
-            Mission. Die erzeugte Notiz ist zunächst nur für dich sichtbar.
+            Der Datenbank-Assistent durchsucht sichtbare Einsatzberichte und
+            Session-Logs dieser Mission. Die Anfrage kann bis zu einer Minute
+            dauern. Die erzeugte Notiz ist zunächst nur für dich sichtbar.
           </p>
           <form
             onSubmit={(event) => void submit(event)}

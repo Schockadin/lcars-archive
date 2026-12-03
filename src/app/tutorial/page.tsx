@@ -904,11 +904,13 @@ export default function TutorialPage() {
               </p>
               <p>
                 Unter „Meine Notizen“ erstellt der Datenbank-Assistent auf Wunsch
-                eine private Notiz zu einer Frage aus den durchsuchbaren Logs
-                einer ausgewählten Mission. Dafür benötigst du die Berechtigung
-                für den Assistenten und einen aktuellen Suchindex. Er verlinkt
-                die verwendeten Quellen; prüfe die generierten Aussagen anhand
-                dieser Quellen. Notiztexte werden nicht mehr nach 4.000 Zeichen
+                eine private Notiz zu einer Frage aus den Einsatzberichten und
+                Session-Logs einer ausgewählten Mission. Für Einsatzberichte
+                wird der Suchindex verwendet; Session-Logs werden direkt aus
+                dem aktuellen Stand durchsucht. Du benötigst die Berechtigung
+                für den Assistenten. Er verlinkt die verwendeten Quellen; prüfe
+                die generierten Aussagen anhand dieser Quellen. Die Erstellung
+                kann bis zu einer Minute dauern. Notiztexte werden nicht mehr nach 4.000 Zeichen
                 abgeschnitten; pro Speichervorgang gelten technisch 10 MB.
               </p>
               <p>
