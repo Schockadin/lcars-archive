@@ -270,7 +270,10 @@ export async function createMissionRagNoteAction(
       `Erstelle eine sachliche Notiz zu: ${question.trim()}. Nutze ausschließlich die bereitgestellten Einsatzberichte und Session-Logs.`,
       chunks,
     );
-    const stream = await streamAnswer(messages);
+    // Die Action wartet auf die vollständige Antwort. Ein begrenztes
+    // Ausgabe-Budget hält bei langen Missionslogs mehr Zeit für Suche und
+    // Speichern innerhalb der Plattformlaufzeit frei.
+    const stream = await streamAnswer(messages, { maxTokens: 600 });
     let answer = "";
     const reader = stream.getReader();
     while (true) {

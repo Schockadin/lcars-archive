@@ -102,6 +102,7 @@ describe("Notizanhänge und Missionssuche", () => {
   it("speichert die Antwort mit Quellen als private Missionsnotiz", async () => {
     expect(await createMissionRagNoteAction("m", "Was geschah?")).toEqual({});
     expect(m.retrieve).toHaveBeenCalledWith("m", "Was geschah?", { userId: 1 });
+    expect(m.stream).toHaveBeenCalledWith([], { maxTokens: 600 });
     expect(m.add).toHaveBeenCalledWith(
       { userId: 1 },
       expect.stringContaining("/chronologie/mission/m/log"),
