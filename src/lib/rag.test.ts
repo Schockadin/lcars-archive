@@ -197,6 +197,18 @@ describe("Kontext für Missionsnotizen", () => {
     );
     expect(combineMissionNoteChunks([], sessions)).toHaveLength(5);
     expect(combineMissionNoteChunks(logs, [])).toHaveLength(10);
+    const moreSessions = [
+      ...sessions,
+      ...sessions.map((item, index) => ({ ...item, contentId: index + 10 })),
+    ];
+    const mostlySessions = combineMissionNoteChunks(
+      logs.slice(0, 1),
+      moreSessions,
+    );
+    expect(mostlySessions).toHaveLength(10);
+    expect(
+      mostlySessions.filter((entry) => entry.contentType === "session_log"),
+    ).toHaveLength(9);
     const longLog = chunk({
       chunkText: `${"x".repeat(1800)} politische Lage ${"y".repeat(1000)}`,
     });

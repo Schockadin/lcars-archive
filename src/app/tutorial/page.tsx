@@ -909,7 +909,8 @@ export default function TutorialPage() {
                 wird der Suchindex verwendet; Session-Logs werden direkt aus
                 dem aktuellen Stand durchsucht. Du benötigst die Berechtigung
                 für den Assistenten. Er verlinkt die verwendeten Quellen; prüfe
-                die generierten Aussagen anhand dieser Quellen. Notiztexte werden nicht mehr nach 4.000 Zeichen
+                die generierten Aussagen anhand dieser Quellen. Die Erstellung
+                kann bis zu einer Minute dauern. Notiztexte werden nicht mehr nach 4.000 Zeichen
                 abgeschnitten; pro Speichervorgang gelten technisch 10 MB.
               </p>
               <p>

@@ -120,6 +120,10 @@ describe("Notizanhänge und Missionssuche", () => {
       },
     ]);
     expect(await createMissionRagNoteAction("m", "Frage")).toEqual({});
+    expect(m.messages).toHaveBeenCalledWith(
+      expect.stringContaining("Einsatzberichte und Session-Logs"),
+      expect.any(Array),
+    );
     expect(m.add).toHaveBeenCalledWith(
       { userId: 1 },
       expect.stringContaining("#mission-synopsis-4"),

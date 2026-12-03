@@ -267,7 +267,7 @@ export async function createMissionRagNoteAction(
         error: "Keine durchsuchbaren Missions- oder Session-Logs gefunden.",
       };
     const messages = buildMessages(
-      `Erstelle eine sachliche Notiz zu: ${question.trim()}. Nutze ausschließlich die bereitgestellten Einsatzberichte.`,
+      `Erstelle eine sachliche Notiz zu: ${question.trim()}. Nutze ausschließlich die bereitgestellten Einsatzberichte und Session-Logs.`,
       chunks,
     );
     const stream = await streamAnswer(messages);

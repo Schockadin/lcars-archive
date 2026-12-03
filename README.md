@@ -117,8 +117,11 @@ Admin-Panel) sichert seither den laufenden Datenbestand — siehe
   Datei lassen sich an bearbeitbare Notizen anhängen und werden mit ihnen
   gelöscht. Die Bytes liegen in der Datenbank und werden im DB-Backup gesichert.
   Unter „Meine Notizen“ kann der Datenbank-Assistent mit `rag.use` eine private,
-  quellenverlinkte Notiz zu einer Frage aus den sichtbaren, indizierten Logs
-  einer Mission erstellen. Die frühere 4.000-Zeichen-Grenze entfällt; pro
+  quellenverlinkte Notiz zu einer Frage aus sichtbaren Einsatzberichten und
+  Session-Logs einer Mission erstellen. Einsatzberichte werden über ihren
+  Vektorindex gefunden; Session-Logs werden direkt im aktuellen Datenbestand
+  durchsucht und benötigen keinen separaten Indexaufbau. Die frühere
+  4.000-Zeichen-Grenze entfällt; pro
   Server-Action-Anfrage gilt weiterhin das technische Limit von 10 MB.
 - **„Meine Inhalte" als eine Liste** (`/user/content`) — Abschnittsüberschrift
   je Kategorie, Schiene, Karte: derselbe Aufbau wie Chronologie und Datenbank

@@ -357,7 +357,7 @@ export function combineMissionNoteChunks(
 ): RetrievedChunk[] {
   const sessionCount = Math.min(
     sessions.length,
-    logs.length ? 5 : RETRIEVAL_LIMIT,
+    logs.length ? Math.max(5, RETRIEVAL_LIMIT - logs.length) : RETRIEVAL_LIMIT,
   );
   return [
     ...sessions.slice(0, sessionCount),
