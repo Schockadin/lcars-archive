@@ -147,6 +147,22 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.14",
+    title: "Charakterbögen in der Kampagne",
+    items: [
+      {
+        text: "Das Geburtsdatum und das Alter im aktuellen Ingame-Jahr stehen auf der Charakterseite und auf dem ersten Blatt des Charakterbogens, auch im PDF.",
+        category: "charaktere",
+        tutorial: "charaktererschaffung",
+      },
+      {
+        text: "Unter „Kampagne → Charaktere“ kannst du die Bögen der veröffentlichten Charaktere ansehen und das Gesprächsfenster mit einem vorausgewählten Gesprächspartner öffnen.",
+        category: "charaktere",
+        tutorial: "mein-bereich",
+      },
+    ],
+  },
+  {
     version: "2.13",
     title: "Session-Logs in Missionsnotizen",
     items: [
