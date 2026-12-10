@@ -24,6 +24,13 @@ test.describe("Charakterbogen (Ansicht)", () => {
     await expect(sheet.locator(".pf-check--determination")).toHaveCount(3);
   });
 
+  test("zeigt Geburtsdatum und Kampagnenalter auf dem Bogen", async ({ page }) => {
+    const sheet = page.locator("#personnel-file .pf-sheet");
+    const birthDate = sheet.getByLabel("Geburtsdatum");
+    await expect(birthDate).toBeVisible();
+    await expect(birthDate).toHaveText("20.05.2215 (26 Jahre)");
+  });
+
   test("zeigt genau so viele Entschlossenheits-Kästchen als gesetzt, wie der Charakter hat", async ({
     page,
   }) => {

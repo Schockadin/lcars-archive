@@ -67,8 +67,9 @@ export const HEAD_BOXES = {
   height: { left: 272, top: 409, width: 160, height: 39 },
   weight: { left: 440, top: 409, width: 160, height: 39 },
   hairColor: { left: 608, top: 409, width: 163, height: 39 },
-  eyeColor: { left: 272, top: 454, width: 243, height: 39 },
-  skinColor: { left: 523, top: 454, width: 248, height: 39 },
+  eyeColor: { left: 272, top: 454, width: 160, height: 39 },
+  skinColor: { left: 440, top: 454, width: 160, height: 39 },
+  dateOfBirth: { left: 608, top: 454, width: 163, height: 39 },
 } as const satisfies Record<string, Box>;
 
 // Weißer Bereich über den alten, höheren Kästen der Grafik. Die neuen Rahmen
@@ -86,6 +87,7 @@ export const HEAD_REDESIGN_FIELDS = [
   { key: "hairColor", label: "HAIR COLOR" },
   { key: "eyeColor", label: "EYE COLOR" },
   { key: "skinColor", label: "SKIN COLOR" },
+  { key: "dateOfBirth", label: "DATE OF BIRTH" },
 ] as const;
 
 // Attribute (linker Block) und Disziplinen (rechter Block) — die Reihenfolge

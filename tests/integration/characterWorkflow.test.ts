@@ -118,6 +118,7 @@ function wizardForm(
     hairColor: "weiß",
     eyeColor: "blaugrün",
     skinColor: "hellblau",
+    dateOfBirth: "2215-05-20",
     statsJson: JSON.stringify(stats),
     bodyMarkdown: "## Herkunft\n\nGeboren auf Andoria.",
     ...extra,
@@ -154,6 +155,7 @@ describe("createCharacterWizardAction", () => {
       hairColor: "weiß",
       eyeColor: "blaugrün",
       skinColor: "hellblau",
+      dateOfBirth: "2215-05-20",
     });
 
     // Die Werte stehen im SELBEN Datensatz — nicht in einem zweiten Schritt
@@ -161,7 +163,10 @@ describe("createCharacterWizardAction", () => {
     const sheet = await getOwnCharacterStats(user.id, id);
     const appearance = { height: 182.5, weight: 76.25, hairColor: "weiß", eyeColor: "blaugrün", skinColor: "hellblau" };
     expect(sheet?.appearance).toEqual(appearance);
-    expect((await getCharacterStatsForGm(id))?.appearance).toEqual(appearance);
+    expect(sheet?.dateOfBirth).toBe("2215-05-20");
+    const gmSheet = await getCharacterStatsForGm(id);
+    expect(gmSheet?.appearance).toEqual(appearance);
+    expect(gmSheet?.dateOfBirth).toBe("2215-05-20");
     expect(sheet?.stats.attributes.fitness).toBe(11);
     expect(sheet?.stats.departments.security).toBe(4);
     // Die Erschaffung ist danach offen: abgeschlossen wird sie ausdrücklich.

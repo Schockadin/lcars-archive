@@ -63,6 +63,7 @@ interface HeadSnapshot {
   rank: string | null;
   species: string[];
   appearance: CharacterAppearance;
+  dateOfBirth: string | null;
   portrait: string | null;
   portraitCrop: PortraitCrop | null;
 }
@@ -74,6 +75,7 @@ export default function CharacterWizard({
   focuses,
   campaignRules,
   ruleModules,
+  ingameYear,
 }: {
   userId: number;
   rules: AdvancementRules;
@@ -81,6 +83,7 @@ export default function CharacterWizard({
   focuses: Focus[];
   campaignRules: CampaignRule[];
   ruleModules: RuleModuleDefinition[];
+  ingameYear: number | null;
 }) {
   const [state, formAction, pending] = useActionState(
     createCharacterWizardAction,
@@ -108,6 +111,7 @@ export default function CharacterWizard({
       name: String(data.get("name") ?? "").trim(),
       rank: text("rank"),
       species: data.getAll("species").map(String).map((value) => value.trim()).filter(Boolean),
+      dateOfBirth: text("dateOfBirth"),
       appearance: {
         height: text("height") ? Number(text("height")) : null,
         weight: text("weight") ? Number(text("weight")) : null,
@@ -323,6 +327,8 @@ export default function CharacterWizard({
                 rank: head.rank,
                 species: head.species.map(getSpeciesLabel).join(", ") || null,
                 appearance: head.appearance,
+                dateOfBirth: head.dateOfBirth,
+                ingameYear,
                 portrait: head.portrait,
                 portraitCrop: head.portraitCrop,
                 stats,

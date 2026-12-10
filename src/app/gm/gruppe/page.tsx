@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageMeta from "@/components/PageMeta";
 import { requireGM } from "@/lib/dal";
+import { getIngameYear } from "@/lib/campaign";
 import { getPartySheet } from "@/lib/partySheet";
 import {
   ATTRIBUTE_FIELDS,
@@ -33,12 +34,13 @@ export default async function GmPartySheetPage() {
   await requireGM();
   // Talent-Katalog und Hausregeln einmal für alle Bögen — sie sind für jede
   // Figur dieselben; je Zeile geladen wären es N Abfragen für ein Ergebnis.
-  const [party, talents, campaignRules, apAccounts, technomageModule] = await Promise.all([
+  const [party, talents, campaignRules, apAccounts, technomageModule, ingameYear] = await Promise.all([
     getPartySheet(),
     listTalents(),
     listCampaignRules(),
     listApAccountSummaries(),
     getCampaignRuleModule("technomage"),
+    getIngameYear(),
   ]);
   const earnedApByCharacter = new Map(
     apAccounts.map((account) => [account.characterId, account.earned]),
@@ -110,6 +112,8 @@ export default async function GmPartySheetPage() {
                             characterName: member.name,
                             rank: member.rank,
                             species: member.species,
+                            dateOfBirth: member.dateOfBirth,
+                            ingameYear,
                             portrait: member.portrait,
                             portraitCrop: member.portraitCrop,
                             stats: member.stats,

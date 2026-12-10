@@ -364,10 +364,13 @@ Admin-Panel) sichert seither den laufenden Datenbestand — siehe
   Regeln und derselben Prüfung wie beim Steigern; was nicht mehr passt, wird in
   der Rückmeldung mit Grund genannt. Rücknahme, Notiz und Gegenbuchungen laufen
   wie das Festschreiben in EINER Transaktion.
-- **Regeln der Runde** — `/user/rules` zeigt die aktuellen Steigerungsregeln
-  aus `campaign_settings.advancement_rules` schreibgeschützt. Der GM bearbeitet
-  diese Werte unter `/gm/campaign`; das Buch-Menü „Regeln“ führt außerdem zu
-  den Schwerpunkt- und Talentkatalogen. Die Oberfläche „Weitere Regeln“ ist
+- **Kampagne** — unter `/user/campaign/characters` stehen die veröffentlichten
+  Charaktere. Spielende können dort das erste Blatt eines Charakterbogens
+  ansehen oder mit einem verfügbaren Gesprächspartner das Gesprächsformular
+  öffnen. `/user/rules` zeigt die aktuellen Steigerungsregeln aus
+  `campaign_settings.advancement_rules` schreibgeschützt. Die Spielleitung
+  bearbeitet diese Werte unter `/gm/campaign`. Zum Menü „Kampagne“ gehören
+  auch die Schwerpunkt- und Talentkataloge. Die Oberfläche „Weitere Regeln“ ist
   entfernt. Bestehende Hausregeln in `campaign_rules` bleiben für die
   Charakterbogen-Vorschau und den PDF-Export erhalten.
 - **„Wer kennt wen"** — auf jeder Personalakte steht unter dem Inhalt, mit

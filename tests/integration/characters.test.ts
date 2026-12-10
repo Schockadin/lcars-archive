@@ -7,8 +7,10 @@ import {
   assignCharacterToUser,
   getCharactersForParticipantPicker,
   getOwnCharacterForEdit,
+  getOwnCharacterStats,
+  getPublishedCharacterStats,
 } from "@/lib/characters";
-import { insertUser, insertCharacter } from "./helpers";
+import { insertUser, insertCharacter, insertNpcEntry } from "./helpers";
 
 function baseCharacterInput(overrides: Partial<Parameters<typeof createCharacter>[0]> = {}) {
   return {
@@ -188,5 +190,37 @@ describe("getCharactersForParticipantPicker", () => {
     const byId = new Map(result.map((c) => [c.id, c]));
     expect(byId.get(active.id)?.status).toBe("active");
     expect(byId.get(retired.id)?.status).toBe("retired");
+  });
+});
+
+describe("getPublishedCharacterStats", () => {
+  it("lädt die Werte einer veröffentlichten Figur und blendet eingezogene, konvertierte und gelöschte Figuren aus", async () => {
+    const owner = await insertUser();
+    const character = await createCharacter(baseCharacterInput({
+      ownerUserId: owner.id,
+      dateOfBirth: "2215-05-20",
+      status: "retired",
+      bodyMarkdown: "Die Biografie gehört zur separaten Akte.",
+    }));
+
+    const sheet = await getPublishedCharacterStats(character.slug);
+    expect(sheet).toMatchObject({ id: character.id, dateOfBirth: "2215-05-20" });
+    expect(sheet).not.toHaveProperty("bio");
+
+    await setCharacterDraft(owner.id, character.id, true);
+    expect(await getPublishedCharacterStats(character.slug)).toBeNull();
+    expect(await getOwnCharacterStats(owner.id, character.id)).not.toBeNull();
+
+    await setCharacterDraft(owner.id, character.id, false);
+    const npc = await insertNpcEntry();
+    await sql`
+      INSERT INTO character_npc_conversions (character_id, archive_entry_id, original_status)
+      VALUES (${character.id}, ${npc.id}, 'retired')
+    `;
+    expect(await getPublishedCharacterStats(character.slug)).toBeNull();
+
+    await sql`DELETE FROM character_npc_conversions WHERE character_id = ${character.id}`;
+    await sql`UPDATE characters SET deleted_at = NOW() WHERE id = ${character.id}`;
+    expect(await getPublishedCharacterStats(character.slug)).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { getAdvancementRules } from "@/lib/advancementSettings";
 import { listTalents } from "@/lib/talents";
 import { listFocuses } from "@/lib/focuses";
 import { listCampaignRules } from "@/lib/campaignRules";
+import { getIngameYear } from "@/lib/campaign";
 import CharacterWizard from "./CharacterWizard";
 import HelpButton from "@/components/help/HelpButton";
 import { HelpTitleRow } from "@/components/help/HelpHeading";
@@ -59,13 +60,15 @@ export default async function NewCharacterPage() {
   // Regelwerk und Talent-Katalog braucht erst der zweite Schritt — sie hängen
   // aber an nichts, was der Assistent unterwegs ändert, und werden deshalb
   // gleich mitgeladen statt nachträglich nachgereicht.
-  const [rules, talents, focuses, campaignRules, ruleModules] = await Promise.all([
-    getAdvancementRules(),
-    listTalents(),
-    listFocuses(),
-    listCampaignRules(),
-    listCampaignRuleModules(),
-  ]);
+  const [rules, talents, focuses, campaignRules, ruleModules, ingameYear] =
+    await Promise.all([
+      getAdvancementRules(),
+      listTalents(),
+      listFocuses(),
+      listCampaignRules(),
+      listCampaignRuleModules(),
+      getIngameYear(),
+    ]);
 
   return (
     <>
@@ -99,6 +102,7 @@ export default async function NewCharacterPage() {
           talents={talents}
           focuses={focuses}
           campaignRules={campaignRules}
+          ingameYear={ingameYear}
           ruleModules={ruleModules
             .filter((module) => module.enabled)
             .map((module) => module.definition)}

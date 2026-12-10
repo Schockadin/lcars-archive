@@ -540,6 +540,12 @@ export default function TutorialPage() {
           >
             <CharacterCreationGuide />
             <p className="lcars-text mt-[12px]">
+              Ein hinterlegtes <strong>Geburtsdatum</strong> erscheint auf der
+              Charakterseite und oben auf dem ersten Blatt des Charakterbogens,
+              auch im PDF. Steht das aktuelle Ingame-Jahr fest, steht das Alter in
+              Klammern dahinter.
+            </p>
+            <p className="lcars-text mt-[12px]">
               Auf deiner eigenen Charakterseite kannst du Personalakte,
               Biografie sowie Charakter- und Modulwerte über „JSON herunterladen“ als
               versionierte Datei sichern. Eine passende Datei lässt sich dort

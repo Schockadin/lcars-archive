@@ -17,6 +17,7 @@ import {
 } from "@/lib/characters";
 import { getViewer, viewerHasPermission } from "@/lib/visibility";
 import { listTalents } from "@/lib/talents";
+import { getIngameYear } from "@/lib/campaign";
 import { getApAccount } from "@/lib/characterAp";
 import { listCampaignRules } from "@/lib/campaignRules";
 import { getCampaignRuleModule } from "@/lib/campaignRuleModules";
@@ -47,18 +48,21 @@ export async function GET(request: Request) {
   // Die Biografie steht nicht an den Werten, sondern als Markdown an der
   // Akte — für das dritte Blatt eigens geladen (ungescopt, die Berechtigung
   // ist oben bereits geklärt).
-  const [talents, bio, campaignRules, account, technomageModule] = await Promise.all([
+  const [talents, bio, campaignRules, account, technomageModule, ingameYear] = await Promise.all([
     listTalents(),
     getCharacterBioMarkdown(characterId),
     listCampaignRules(),
     getApAccount(characterId),
     getCampaignRuleModule("technomage"),
+    character.dateOfBirth ? getIngameYear() : null,
   ]);
   const pdfBuffer = await renderCharacterSheetPdf({
     name: character.name,
     rank: character.rank,
     species: character.species,
     appearance: character.appearance,
+    dateOfBirth: character.dateOfBirth,
+    ingameYear,
     portrait: character.portrait,
     portraitCrop: character.portraitCrop,
     stats: character.stats,

@@ -14,12 +14,14 @@ const input = {
   campaignRules: [],
 };
 
-describe("Charakterbogen — Aussehen", () => {
+describe("Persönliche Daten im Charakterbogen", () => {
   it("zeigt gepflegte Angaben auch ohne Biografie", () => {
     render(
       <CharacterSheetPreview
         input={{
           ...input,
+          dateOfBirth: "2215-05-20",
+          ingameYear: 2241,
           appearance: {
             height: 182.5,
             weight: 76.25,
@@ -34,12 +36,13 @@ describe("Charakterbogen — Aussehen", () => {
     for (const [label, value] of [["Größe", "182,5 cm"], ["Gewicht", "76,25 kg"], ["Haarfarbe", "weiß"], ["Augenfarbe", "grün"], ["Hautfarbe", "blau"]]) {
       expect(page.getByLabelText(label)).toHaveTextContent(value);
     }
+    expect(page.getByLabelText("Geburtsdatum")).toHaveTextContent("20.05.2215 (26 Jahre)");
     expect(screen.queryByRole("region", { name: "Aussehen" })).not.toBeInTheDocument();
   });
 
   it("zeigt bei fehlenden Angaben leere Felder auf der ersten Seite", () => {
     render(<CharacterSheetPreview input={input} />);
-    for (const label of ["Größe", "Gewicht", "Haarfarbe", "Augenfarbe", "Hautfarbe"]) {
+    for (const label of ["Größe", "Gewicht", "Haarfarbe", "Augenfarbe", "Hautfarbe", "Geburtsdatum"]) {
       expect(screen.getByLabelText(label)).toBeEmptyDOMElement();
     }
   });

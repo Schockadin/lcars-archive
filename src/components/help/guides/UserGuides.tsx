@@ -2,7 +2,7 @@ import GuideSection, { GuideBody } from "../GuideSection";
 import { MyContentFigure, ProfileFigure } from "../figures/AreaFigures";
 
 // Die Anleitungen zum eigenen Bereich: die angemeldete Startseite, Profil- und
-// Regeln-Menüs. „Charaktere" hat seine eigene (viel längere) Anleitung:
+// Kampagnen-Menüs. „Charaktere" hat seine eigene (viel längere) Anleitung:
 // character/CharacterCreationGuide.tsx.
 //
 // Wie die Leitungs-Anleitungen (GmGuides.tsx) steht jeder Baustein an zwei
@@ -302,10 +302,18 @@ export function UserProfileGuide() {
 
 export function UserRulesGuide() {
   return (
-    <GuideSection title="Regeln der Runde">
+    <GuideSection title="Kampagne">
       <p>
-        Über <strong>„Regeln“</strong> liest du die aktuellen Steigerungsregeln
-        mit Kosten, Erschaffungsbudgets und AP-Vorgaben nach und erreichst die
+        Unter <strong>„Kampagne → Charaktere“</strong> findest du die
+        veröffentlichten Charaktere der Runde. Mit <strong>„Charakterbogen anzeigen“</strong>
+        {" "}öffnest du das erste Blatt mit den persönlichen Daten und Spielwerten.
+        Wenn ein Gespräch mit der Figur möglich ist, öffnet
+        {" "}<strong>„Gespräch starten“</strong> das Gesprächsformular über der
+        Liste. Die Figur ist dort schon als Gesprächspartner ausgewählt.
+      </p>
+      <p>
+        Unter <strong>„Kampagne → Steigerungsregeln“</strong> liest du Kosten,
+        Erschaffungsbudgets und AP-Vorgaben nach. Im Menü findest du auch die
         Kataloge für <strong>Schwerpunkte</strong> und <strong>Talente</strong>.
         Die Kataloge sind nach Department beziehungsweise Attribut gruppiert; du
         kannst die Einträge alphabetisch von A bis Z oder Z bis A sortieren und

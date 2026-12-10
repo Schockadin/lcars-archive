@@ -18,6 +18,7 @@ import {
   CHARACTER_STATUS_LABEL,
 } from "@/lib/characterFormat";
 import { characterSheetHref } from "@/lib/contentRoutes";
+import { formatDateOfBirth } from "@/lib/campaignFormat";
 import CharacterChronologyLinks, {
   type CharacterChronologyCounts,
 } from "./CharacterChronologyLinks";
@@ -147,6 +148,7 @@ export default function CharacterHero({
   followInitialState?: FollowState;
 }) {
   const { metadata } = character;
+  const birthDate = formatDateOfBirth(metadata.dateOfBirth, displayAge);
 
   // Deko-Codes deterministisch aus der Charakter-ID ableiten
   const rng = makeRng(character.id * 2654435761);
@@ -263,8 +265,9 @@ export default function CharacterHero({
               {metadata.skinColor && (
                 <FileField label="Hautfarbe" value={metadata.skinColor} />
               )}
-              {displayAge != null && (
-                <FileField label="Alter" value={displayAge} />
+              {birthDate && <FileField label="Geburtsdatum" value={birthDate} />}
+              {(!birthDate || displayAge == null) && metadata.age != null && (
+                <FileField label="Alter" value={metadata.age} />
               )}
               {factions.length > 0 && (
                 <FileField label="Fraktion" value={factions.join(", ")} />

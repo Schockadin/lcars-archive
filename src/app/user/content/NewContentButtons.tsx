@@ -2,7 +2,7 @@
 import { useState } from "react";
 import ModalOverlay from "@/components/ModalOverlay";
 import NewMissionLogForm from "@/app/user/mission-logs/new/NewMissionLogForm";
-import CreateDialogueForm from "@/app/user/dialogues/new/CreateDialogueForm";
+import NewDialogueModal from "@/app/user/dialogues/new/NewDialogueModal";
 import NewArchiveEntryForm from "@/app/user/archive/new/NewArchiveEntryForm";
 import NewMissionForm from "@/app/user/missions/new/NewMissionForm";
 import ManualEventForm from "@/components/timeline/ManualEventForm";
@@ -98,7 +98,11 @@ export default function NewContentButtons({
         )}
       </div>
 
-      {open && (
+      {open === "dialogue" && data.dialogue && (
+        <NewDialogueModal userId={data.userId} data={data.dialogue} onClose={close} />
+      )}
+
+      {open && open !== "dialogue" && (
         <ModalOverlay
           title={NEW_CONTENT_TITLES[open]}
           onClose={close}
@@ -124,19 +128,6 @@ export default function NewContentButtons({
                 defaultLogDate={data.missionLog.defaultLogDate}
               />
             ))}
-          {open === "dialogue" && data.dialogue && (
-            <CreateDialogueForm
-              userId={data.userId}
-              draftOnCreate
-              ownCharacters={data.dialogue.ownCharacters}
-              partnerCharacters={data.dialogue.partnerCharacters}
-              npcs={data.dialogue.npcs}
-              canPlayNpcs={data.dialogue.canPlayNpcs}
-              gms={data.dialogue.gms}
-              locations={data.dialogue.locations}
-              defaultLogDate={data.dialogue.defaultLogDate}
-            />
-          )}
           {(open === "archiveEntry" || open === "npc") && (
             <NewArchiveEntryForm
               userId={data.userId}

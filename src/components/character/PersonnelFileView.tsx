@@ -1,7 +1,4 @@
-"use client";
-import { useCallback, useState } from "react";
-import { useOverlayDismiss } from "@/hooks/useOverlayDismiss";
-import { ExpandIcon, XIcon } from "@/lib/icons";
+import ExpandablePersonnelFile from "./ExpandablePersonnelFile";
 import {
   ATTRIBUTE_FIELDS,
   DEPARTMENT_FIELDS,
@@ -11,6 +8,7 @@ import {
 import type { CharacterStats } from "@/types/characterStats";
 import type { CharacterAppearance } from "@/types/character";
 import { characterAppearanceLines } from "@/lib/characterAppearance";
+import { formatDateOfBirth, inferAgeFromDateOfBirth } from "@/lib/campaignFormat";
 import { parseTalentEntry } from "@/lib/talentCatalog";
 import { getRoleBonusEntries, getRoleLabel, getSpeciesListLabel } from "@/lib/sta2eCharacterOptions";
 import { careerEventTitle } from "@/lib/sta2eCareerEvents";
@@ -47,9 +45,6 @@ import {
 // gelesen wird (und für Fremde wäre jedes davon toter, potenziell
 // verwirrender Ballast im Client-Bundle).
 //
-// Gezeigt wird der Bogen auf /characters/[slug]/sheet: der eigenen
-// Spielerin/dem eigenen Spieler und der Spielleitung.
-
 function StaticField({
   box,
   value,
@@ -85,6 +80,8 @@ export default function PersonnelFileView({
   portrait,
   portraitCrop,
   appearance,
+  dateOfBirth,
+  ingameYear,
   stats,
   expandable = true,
 }: {
@@ -97,18 +94,14 @@ export default function PersonnelFileView({
   portrait: string | null;
   portraitCrop?: PortraitCrop | null;
   appearance?: CharacterAppearance;
+  dateOfBirth?: string | null;
+  ingameYear?: number | null;
   stats: CharacterStats;
   // Der Vollbild-Knopf gehört zur Einzelansicht des Bogens. In der
   // mehrblättrigen Vorschau (CharacterSheetPreview) ist das Fenster selbst
   // schon die Vollansicht — dort säße er nur im Weg.
   expandable?: boolean;
 }) {
-  // Vollbild wie im Formular (siehe .pf-page--expanded): position:fixed,
-  // Escape schließt, der Seitenhintergrund wird solange festgehalten.
-  const [expanded, setExpanded] = useState(false);
-  const closeExpanded = useCallback(() => setExpanded(false), []);
-  useOverlayDismiss(closeExpanded, { active: expanded });
-
   const maxStress = computeStress(stats);
   const determination = stats.determination ?? 0;
   const experienceLabel =
@@ -116,22 +109,14 @@ export default function PersonnelFileView({
       ?.label ?? "";
   const traits = [getSpeciesListLabel(species), stats.traits].filter(Boolean).join(" · ");
   const appearanceValues = new Map(characterAppearanceLines(appearance).map(({ label, value }) => [label, value]));
+  const birthDate = formatDateOfBirth(
+    dateOfBirth,
+    inferAgeFromDateOfBirth(dateOfBirth, ingameYear),
+  );
+  const Container = expandable ? ExpandablePersonnelFile : "div";
 
   return (
-    <div className={expanded ? "pf-page pf-page--expanded" : "pf-page"}>
-      {expandable && (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="pf-expand-btn lcars-icon-btn"
-          aria-label={expanded ? "Vollbild verlassen" : "Bogen im Vollbild"}
-          title={expanded ? "Vollbild verlassen" : "Bogen im Vollbild"}
-          aria-pressed={expanded}
-        >
-          {expanded ? <XIcon /> : <ExpandIcon />}
-        </button>
-      )}
-
+    <Container className="pf-page">
       <div className="pf-sheet">
         {/* Der Bogen selbst als Grafik — reine Deko, alle Werte liegen
             darüber. Bewusst <img> statt inline-SVG: 400 KB Vektorgrafik
@@ -237,6 +222,7 @@ export default function PersonnelFileView({
           <StaticField box={HEAD_BOXES.hairColor} label="Haarfarbe" value={appearanceValues.get("Haarfarbe") ?? ""} />
           <StaticField box={HEAD_BOXES.eyeColor} label="Augenfarbe" value={appearanceValues.get("Augenfarbe") ?? ""} />
           <StaticField box={HEAD_BOXES.skinColor} label="Hautfarbe" value={appearanceValues.get("Hautfarbe") ?? ""} />
+          <StaticField box={HEAD_BOXES.dateOfBirth} label="Geburtsdatum" value={birthDate ?? ""} />
 
           {/* ── Entschlossenheit, Schutz, Stress ──────────────────── */}
           {DETERMINATION_POINTS.map((point, index) => (
@@ -328,6 +314,6 @@ export default function PersonnelFileView({
           />
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

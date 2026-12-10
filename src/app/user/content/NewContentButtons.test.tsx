@@ -98,6 +98,15 @@ describe("NewContentButtons", () => {
     expect(screen.getByTestId("form-missionLog")).toBeInTheDocument();
   });
 
+  it("öffnet das Gesprächsformular auch ohne vorgewählten Partner", () => {
+    render(<NewContentButtons data={data()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Neues Gespräch" }));
+
+    expect(screen.getByRole("dialog", { name: "Neues Gespräch beginnen" })).toBeVisible();
+    expect(screen.getByTestId("form-dialogue")).toBeInTheDocument();
+  });
+
   it("legt einen NPC im Datenbank-Formular mit vorgewählter Kategorie an", () => {
     render(<NewContentButtons data={data()} />);
 

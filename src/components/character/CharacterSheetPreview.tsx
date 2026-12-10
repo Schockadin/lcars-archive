@@ -85,6 +85,8 @@ export interface CharacterSheetPreviewInput {
   rank: string | null;
   species: string | null;
   appearance?: CharacterAppearance;
+  dateOfBirth?: string | null;
+  ingameYear?: number | null;
   // Das Portrait-ORIGINAL und der darauf gewählte Ausschnitt (siehe
   // src/lib/portraitCrop.ts).
   portrait: string | null;
@@ -338,6 +340,8 @@ export default function CharacterSheetPreview({
         portrait={input.portrait}
         portraitCrop={input.portraitCrop}
         appearance={input.appearance}
+        dateOfBirth={input.dateOfBirth}
+        ingameYear={input.ingameYear}
         stats={input.stats}
         // Das umgebende Fenster bzw. der Assistent ist bereits die
         // Vollansicht — ein zweiter Vollbild-Knopf säße nur im Weg.
