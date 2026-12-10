@@ -145,6 +145,15 @@ describe("logAdminAction / listRecentAdminActions", () => {
     await logAdminAction(admin.id, "create_user", null, "first");
     await logAdminAction(admin.id, "reset_password", null, "second");
     await logAdminAction(admin.id, "force_logout", null, "third");
+    // Dieselbe Millisekunde erzwingt die volle Zeitstempel-Präzision.
+    // Zwei identische Zeitstempel prüfen zusätzlich die Sortierung nach ID.
+    await sql`
+      UPDATE admin_audit_log
+      SET created_at = CASE WHEN details = 'first'
+        THEN TIMESTAMPTZ '2241-05-20 12:00:00.000100+00'
+        ELSE TIMESTAMPTZ '2241-05-20 12:00:00.000200+00'
+      END
+    `;
 
     const recent = await listRecentAdminActions(2);
     const older = await listRecentAdminActions(2, {

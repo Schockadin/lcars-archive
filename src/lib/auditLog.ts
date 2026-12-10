@@ -61,8 +61,10 @@ export async function listRecentAdminActions(
   limit = 200,
   before?: { createdAt: string; id: number },
 ): Promise<AdminAuditLogEntry[]> {
+  // Als Text binden, damit postgres.js den Cursor nicht über Date
+  // serialisiert und die Mikrosekunden verliert.
   const cursor = before
-    ? sql`WHERE (l.created_at, l.id) < (${before.createdAt}::timestamptz, ${before.id}::int)`
+    ? sql`WHERE (l.created_at, l.id) < (${before.createdAt}::text::timestamptz, ${before.id}::int)`
     : sql``;
   const rows = await sql<
     {
