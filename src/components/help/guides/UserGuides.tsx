@@ -2,7 +2,7 @@ import GuideSection, { GuideBody } from "../GuideSection";
 import { MyContentFigure, ProfileFigure } from "../figures/AreaFigures";
 
 // Die Anleitungen zum eigenen Bereich: die angemeldete Startseite, Profil- und
-// Kampagnen-Menüs. „Charaktere" hat seine eigene (viel längere) Anleitung:
+// Kampagnen-Menüs. „Meine Charaktere" hat eine eigene Anleitung:
 // character/CharacterCreationGuide.tsx.
 //
 // Wie die Leitungs-Anleitungen (GmGuides.tsx) steht jeder Baustein an zwei

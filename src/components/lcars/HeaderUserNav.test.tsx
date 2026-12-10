@@ -76,17 +76,19 @@ describe("HeaderUserNav: Profil-Menü", () => {
     ]);
   });
 
-  it("zeigt den Charaktere-Eintrag mit eigenen Figuren", () => {
+  it("verlinkt eigene Figuren unter Meine Charaktere", () => {
     render(<HeaderUserNav permissions={["users.browse"]} hasCharacters />);
 
     fireEvent.click(screen.getByRole("button", { name: /Profil/ }));
     expect(menuEintraege()).toEqual([
-      "Charaktere",
+      "Meine Charaktere",
       "Meine Inhalte",
       "Meine Dateien",
       "Meine Notizen",
       "Einstellungen",
     ]);
+    expect(screen.getByRole("menuitem", { name: "Meine Charaktere" }))
+      .toHaveAttribute("href", "/user/characters");
   });
 
   // Sonst säße eine Spieler-Rolle ohne Akte in einer Sackgasse: Seit „Neuer
@@ -97,7 +99,7 @@ describe("HeaderUserNav: Profil-Menü", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Profil/ }));
     expect(menuEintraege()).toEqual([
-      "Charaktere",
+      "Meine Charaktere",
       "Meine Inhalte",
       "Meine Dateien",
       "Meine Notizen",
@@ -111,7 +113,7 @@ describe("HeaderUserNav: Profil-Menü", () => {
     render(<HeaderUserNav permissions={["users.browse"]} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Profil/ }));
-    expect(menuEintraege()).not.toContain("Charaktere");
+    expect(menuEintraege()).not.toContain("Meine Charaktere");
   });
 });
 

@@ -19,8 +19,10 @@ Admin-Panel) sichert seither den laufenden Datenbestand — siehe
   blinkende Statuspunkte) im klassischen Star-Trek-Stil, inkl. Live-Stardate.
 - **Charakter-Datenbank** — Profile mit Rang, Spezies, Heimatwelt, Größe,
   Gewicht, Haar-, Augen- und Hautfarbe sowie Zugehörigkeiten,
-  Aliassen und Status (`active` / `retired` / `deceased`). Die Angaben zum
-  Aussehen stehen auch auf der ersten Seite des Charakterbogens und im PDF.
+  Aliassen und Status (`active` / `retired` / `deceased`). Angaben zum
+  Aussehen und das Geburtsdatum stehen auch auf der ersten Seite des
+  Charakterbogens und im PDF. Das Alter ergibt sich aus dem aktuellen
+  Ingame-Jahr und dem Geburtsjahr der Spielfigur.
 - **Charaktererschaffung mit Talentvarianten** — Bold, Cautious und Collaboration
   wählen je ein noch freies Departement; Augmented Ability wählt ein Attribut,
   Dedicated Focus X einen vorhandenen Schwerpunkt und setzt ein Departement
@@ -232,7 +234,7 @@ Admin-Panel) sichert seither den laufenden Datenbestand — siehe
   davon unabhängig und richtet sich weiterhin nach `canPlayNpcs`.
   Der Knopf **„Neuer Charakter"** steht dort nicht mehr: eigene Charaktere
   haben mit `/user/characters` ihren eigenen Bereich, und dort legt man sie an.
-- **Eigene Charaktere & Charakterwerte** — den Punkt „Charaktere"
+- **Eigene Charaktere & Charakterwerte** — den Punkt „Meine Charaktere"
   (`/user/characters`) im Profil-Menü bekommt, wer dort etwas zu tun hat: wer
   mindestens einen verknüpften Charakter hat **oder** das Recht
   `content.create` besitzt (bei der Rolle „Spieler" der Normalfall). Dahinter
@@ -1408,11 +1410,12 @@ markdown.ts`) in einen Anker übersetzt — bewusst mit **`github-slugger`**,
   Gesprächs. Über jedes neu
   begonnene Gespräch wird jeder aktive GM-Account zusätzlich automatisch per
   Mail/Push informiert.
-- **Menü für angemeldete Konten** (`HeaderUserNav.tsx`) — vier Pills:
-  **Profil** (Aufklapp-Menü mit „Charaktere" — nur mit eigenen Figuren —,
-  „Meine Inhalte" und „Einstellungen"), **Leitung**, **Admin** und
-  **Logout**. Alle drei Menüs teilen sich dieselbe Dropdown-Komponente
-  (`NavDropdown`), die Einträge werden nach Rechten gefiltert und nach
+- **Menü für angemeldete Konten** (`HeaderUserNav.tsx`) — **Profil** bündelt
+  „Meine Charaktere“, „Meine Inhalte“, „Meine Dateien“, „Meine Notizen“ und
+  „Einstellungen“. „Meine Charaktere“ erscheint bei eigenen Figuren oder mit
+  Anlegerecht. Dazu kommen je nach Berechtigung **Kampagne**, **Leitung** und
+  **Admin** sowie **Hilfe** und **Logout**. Die Menüs teilen sich dieselbe
+  Dropdown-Komponente (`NavDropdown`). Die Einträge werden nach Rechten gefiltert und nach
   Gruppen überschrieben. Der Logout steht im LCARS-Header immer allein in
   der zweiten Reihe (`grid-column: 1` auf `.lcars-usernav-form` — die erste
   Spalte der laufenden Reihe ist belegt, also rutscht er in die nächste,

@@ -1,6 +1,6 @@
 import "server-only";
 import { userCan, type RoleMap } from "@/lib/permissions";
-import { canPlayNpcs, canView, resolveViewer } from "@/lib/visibility";
+import { canPlayNpcs, resolveViewer } from "@/lib/visibility";
 import {
   getCharactersForParticipantPicker,
   getCharactersWithPlayers,
@@ -124,9 +124,7 @@ export async function loadNewContentData(
   // NPCs braucht nur das Gesprächs-Formular — und zugleich die Frage, ob es
   // überhaupt angeboten werden kann.
   const npcOptions = wantDialogue
-    ? (await getNpcOptions()).filter((npc) =>
-        canView(npc.isDraft, npc.ownerUserId, viewer),
-      )
+    ? await getNpcOptions({ publishedOnly: true })
     : [];
 
   const canWriteLog = wantMissionLog && publishedCharacters.length > 0;

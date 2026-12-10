@@ -315,7 +315,7 @@ function NavDropdown({
                 )}
                 {entries.map((item) => {
                   // Unterseiten färben ihren Eintrag mit ein (z.B.
-                  // /user/characters/12/stats → „Charaktere"). Ausgenommen
+                  // /user/characters/12/stats → „Meine Charaktere"). Ausgenommen
                   // ist „Einstellungen" (/user), dessen Pfad Präfix ALLER
                   // User-Seiten ist — dort bleibt es beim exakten Vergleich.
                   const active =
@@ -355,7 +355,7 @@ export default function HeaderUserNav({
 }: {
   permissions: string[];
   // Ob mit dem Konto mindestens ein Charakter verknüpft ist. Entscheidet
-  // allein darüber, ob „Charaktere" auch OHNE das Recht „Inhalte anlegen"
+  // allein darüber, ob „Meine Charaktere" auch OHNE das Recht „Inhalte anlegen"
   // erscheint (z.B. eine Leserolle, der die Spielleitung eine Akte zugewiesen
   // hat) — wer anlegen darf, sieht den Punkt ohnehin, siehe unten.
   hasCharacters?: boolean;
@@ -377,7 +377,7 @@ export default function HeaderUserNav({
   // dem Logout sprengte das die Zeile, und drei der sechs Pills führten in
   // denselben Bereich (/user).
   //
-  // „Charaktere" (/user/characters) sieht, wer dort etwas zu tun hat: eine
+  // „Meine Charaktere" (/user/characters) sieht, wer dort etwas zu tun hat: eine
   // verknüpfte Akte ODER das Recht, eine anzulegen. Der zweite Fall war eine
   // Sackgasse — der Punkt hing allein an hasCharacters, und seit „Neuer
   // Charakter" aus „Meine Inhalte" ausgezogen ist, führte für eine
@@ -389,7 +389,7 @@ export default function HeaderUserNav({
   const mayCreateCharacter = permissions.includes("content.create");
   const profileItems: NavMenuItem[] = [
     ...(hasCharacters || mayCreateCharacter
-      ? [{ href: "/user/characters", label: "Charaktere" }]
+      ? [{ href: "/user/characters", label: "Meine Charaktere" }]
       : []),
     { href: "/user/content", label: "Meine Inhalte" },
     { href: "/user/files", label: "Meine Dateien" },
