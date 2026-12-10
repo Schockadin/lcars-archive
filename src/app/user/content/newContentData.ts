@@ -1,6 +1,6 @@
 import "server-only";
 import { userCan, type RoleMap } from "@/lib/permissions";
-import { canPlayNpcs, canView, resolveViewer } from "@/lib/visibility";
+import { canPlayNpcs, resolveViewer } from "@/lib/visibility";
 import {
   getCharactersForParticipantPicker,
   getCharactersWithPlayers,
@@ -32,16 +32,18 @@ import type { SessionDefaults } from "@/lib/sessionDefaultsFormat";
 // NewContentButtons.tsx). Sie öffnen sich in einem Fenster und können darin
 // nichts nachladen — alles, was sie brauchen, entsteht deshalb schon auf dem
 // Server.
+type OwnCharacterOption = Pick<Character, "id" | "slug" | "name">;
+
 export interface NewContentData {
   userId: number;
   missionLog: {
-    ownCharacters: { id: number; slug: string; name: string }[];
+    ownCharacters: OwnCharacterOption[];
     missions: { slug: string; title: string }[];
     defaultSessionNr: number;
     defaultLogDate: string | null;
   } | null;
   dialogue: {
-    ownCharacters: { id: number; slug: string; name: string }[];
+    ownCharacters: OwnCharacterOption[];
     partnerCharacters: CharacterWithOwner[];
     npcs: NpcOption[];
     canPlayNpcs: boolean;
@@ -70,7 +72,7 @@ export interface NewContentData {
 
 // Welche persönlichen Formulare gebraucht werden. „Meine Inhalte" zeigt alle
 // Knöpfe, das Dashboard nur die dort eingeschalteten. GM-Aktionen werden
-// unabhängig davon bei passender Berechtigung geladen. Was niemand braucht,
+// standardmäßig bei passender Berechtigung geladen. Was niemand braucht,
 // wird nicht abgefragt: Die Listen darunter sind nicht billig und das
 // Dashboard ist die meistbesuchte Seite der Anwendung.
 export interface NewContentWanted {
@@ -78,6 +80,7 @@ export interface NewContentWanted {
   dialogue?: boolean;
   mission?: boolean;
   event?: boolean;
+  sessionPlan?: boolean;
 }
 
 // Gemeinsamer Ladeweg für /user/content und das Dashboard. Zuvor stand er nur
@@ -89,12 +92,13 @@ export interface NewContentWanted {
 // entsteht, füllt nur die Auswahllisten.
 export async function loadNewContentData(
   user: User,
-  characters: Character[],
+  characters: readonly (OwnCharacterOption & Pick<Character, "is_draft">)[],
   roleMap: RoleMap,
   wanted: NewContentWanted,
 ): Promise<NewContentData> {
   const canManageMissions = userCan(user, "missions.manage", roleMap);
-  const canPlanSessions = userCan(user, "gm.access", roleMap);
+  const canPlanSessions =
+    wanted.sessionPlan !== false && userCan(user, "gm.access", roleMap);
   // Die Spielleitung kann ein Gespräch auch ohne eigenen Charakter beginnen —
   // aus Sicht eines NPC (siehe /user/dialogues/new). Maßgeblich ist dieselbe
   // Regel wie dort (canPlayNpcs = gm.access ODER admin.access), sonst fehlte
@@ -120,9 +124,7 @@ export async function loadNewContentData(
   // NPCs braucht nur das Gesprächs-Formular — und zugleich die Frage, ob es
   // überhaupt angeboten werden kann.
   const npcOptions = wantDialogue
-    ? (await getNpcOptions()).filter((npc) =>
-        canView(npc.isDraft, npc.ownerUserId, viewer),
-      )
+    ? await getNpcOptions({ publishedOnly: true })
     : [];
 
   const canWriteLog = wantMissionLog && publishedCharacters.length > 0;

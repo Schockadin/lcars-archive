@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { inferAgeFromDateOfBirth } from "./campaignFormat";
+import { formatDateOfBirth, inferAgeFromDateOfBirth } from "./campaignFormat";
 
 describe("inferAgeFromDateOfBirth", () => {
   it("leitet das Alter aus Geburtsjahr und Ingame-Jahr ab", () => {
@@ -29,5 +29,19 @@ describe("inferAgeFromDateOfBirth", () => {
 
   it("gibt null bei unparsebarem Datum zurück", () => {
     expect(inferAgeFromDateOfBirth("keine-zahl", 2402)).toBeNull();
+  });
+});
+
+describe("formatDateOfBirth", () => {
+  it("formatiert das Datum mit optionalem Alter auf Deutsch", () => {
+    expect(formatDateOfBirth("2215-05-20", 26)).toBe("20.05.2215 (26 Jahre)");
+    expect(formatDateOfBirth("2215-05-20", 1)).toBe("20.05.2215 (1 Jahr)");
+    expect(formatDateOfBirth("2215-05-20", 0)).toBe("20.05.2215 (0 Jahre)");
+    expect(formatDateOfBirth("2215-05-20", null)).toBe("20.05.2215");
+  });
+
+  it("lässt ein fehlendes oder ungültiges Datum weg", () => {
+    expect(formatDateOfBirth(null, 26)).toBeNull();
+    expect(formatDateOfBirth("2215-02-29", 26)).toBeNull();
   });
 });

@@ -199,11 +199,11 @@ export interface NpcOption {
 // NPCs für die Gesprächs-Auswahl: Datenbank-Einträge der Kategorie "npc".
 // Sie gehören niemandem — für sie schreibt im Gespräch ein Konto der
 // Spielleitung (siehe dialogue_npc_speakers in scripts/schema.sql).
-// Bewusst OHNE Sichtbarkeits-Filter in der Query: ob jemand einen NPC sehen
-// darf, entscheidet dieselbe canView-Regel wie überall sonst (veröffentlicht
-// für alle, Entwurf nur für die Owner-Person) — der Aufrufer filtert damit,
-// statt dass hier eine zweite, abweichende Regel entsteht.
-export async function getNpcOptions(): Promise<NpcOption[]> {
+// Beim Anlegen eines Gesprächs sind nur veröffentlichte NPCs zulässig.
+// Andere Aufrufer prüfen die Sichtbarkeit von Entwürfen mit canView.
+export async function getNpcOptions(
+  { publishedOnly = false }: { publishedOnly?: boolean } = {},
+): Promise<NpcOption[]> {
   return sql<NpcOption[]>`
     SELECT a.id, a.slug, a.title AS name, a.is_draft AS "isDraft",
            a.owner_user_id AS "ownerUserId",
@@ -221,6 +221,7 @@ export async function getNpcOptions(): Promise<NpcOption[]> {
            ) AS status
     FROM archive_entries a
     WHERE a.category = 'npc' AND a.deleted_at IS NULL
+      AND (NOT ${publishedOnly} OR a.is_draft = false)
     ORDER BY a.title ASC
   `;
 }

@@ -30,6 +30,7 @@ const characterListClass = "lcars-input rounded-lcars-pill";
 export default function CreateDialogueForm({
   userId,
   draftOnCreate = false,
+  initialPartnerId,
   ownCharacters,
   partnerCharacters,
   npcs,
@@ -40,6 +41,7 @@ export default function CreateDialogueForm({
 }: {
   userId: number;
   draftOnCreate?: boolean;
+  initialPartnerId?: number;
   ownCharacters: { id: number; slug: string; name: string }[];
   partnerCharacters: CharacterWithOwner[];
   // NPCs sind Datenbank-Einträge der Kategorie "npc" — als Gegenüber für
@@ -63,6 +65,9 @@ export default function CreateDialogueForm({
     canPlayNpcs && ownCharacters.length === 0,
   );
   const [npcPartnerCount, setNpcPartnerCount] = useState(0);
+  const initialPartner = initialPartnerId === undefined
+    ? undefined
+    : speakerKey({ kind: "character", id: initialPartnerId });
   const npcInvolved = ownIsNpc || npcPartnerCount > 0;
   // Bei genau einer Spielleitung gibt es nichts zu wählen — sie wird still
   // mitgeschickt (die Action setzt sie auch ohne Feld, das Feld hält die
@@ -73,7 +78,7 @@ export default function CreateDialogueForm({
     <EditorDraftForm
       action={formAction}
       className="lcars-wide-column flex flex-col gap-[16px]"
-      draftScope="dialogue:new"
+      draftScope={initialPartner ? `dialogue:new:partner:${initialPartner}` : "dialogue:new"}
       newDraftType={draftOnCreate ? "dialogue" : undefined}
     >
       <input type="hidden" name="userId" value={userId} />
@@ -125,6 +130,7 @@ export default function CreateDialogueForm({
         <select
           id="dlg-partner-character"
           name="partners"
+          defaultValue={initialPartner ? [initialPartner] : undefined}
           multiple
           required
           size={Math.min(6, Math.max(partnerCharacters.length + npcs.length, 2))}

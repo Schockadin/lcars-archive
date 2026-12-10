@@ -59,9 +59,10 @@ export default function ImpressumContent() {
           <a href="/datenschutz">Datenschutzerklärung</a>.
         </p>
         <p>
-          Die Plattform verwaltet außerdem Charakterwerte und Talente sowie
-          freiwillige Angaben zum Aussehen der Spielfiguren, die auch auf dem
-          Charakterbogen und in dessen PDF erscheinen. Bei
+          Die Plattform verwaltet außerdem Charakterwerte, Talente sowie
+          freiwillige Angaben zum Aussehen und Geburtsdatum der Spielfiguren.
+          Diese Angaben erscheinen auf dem Charakterbogen und in dessen PDF.
+          Das dort angezeigte Alter richtet sich nach dem Ingame-Jahr. Bei
           Technomage-Charakteren können Spieler:innen Schulen und Spells
           festlegen. Stufe, Spellkapazität und Power-Point-Maximum folgen der
           STA-2e-AP-Formel und den Attributmodifikatoren. Die Spielleitung kann
@@ -81,6 +82,12 @@ export default function ImpressumContent() {
           Charakterbogen und PDF enthalten detaillierte Beschreibungen der
           gelernten Spells für Star Trek Adventures (2. Edition) und verwenden
           dafür die aktuelle Spell- und Schuldefinition des Regelmoduls.
+        </p>
+        <p>
+          Unter „Kampagne → Charaktere“ können berechtigte Konten das erste
+          Blatt der Bögen veröffentlichter Spielfiguren ansehen und mit
+          verfügbaren Gesprächspartnern ein Gespräch beginnen. Eigene Figuren
+          werden unter „Profil → Meine Charaktere“ verwaltet.
         </p>
         <p>
           Für Administrator:innen gibt es ein Statistik-Dashboard mit

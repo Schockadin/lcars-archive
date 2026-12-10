@@ -23,6 +23,7 @@ import {
   getDialogueParticipantCharacters,
   getDialogueParticipantPlayers,
   getDialoguesForUser,
+  DialogueCharacterNotFoundError,
   DialogueNpcSpeakerRequiredError,
   DialogueClosedError,
   DialogueMessageForbiddenError,
@@ -32,7 +33,7 @@ import {
 } from "@/lib/dialoguesCore";
 import { insertUser, insertCharacter, insertNpcEntry } from "./helpers";
 
-async function setupDialogue() {
+async function setupDialogue(locationSlug: string | null = null) {
   const ownUser = await insertUser();
   const partnerUser = await insertUser();
   const ownChar = await insertCharacter({ playerId: ownUser.id, name: "Own" });
@@ -47,7 +48,7 @@ async function setupDialogue() {
     partners: [{ kind: "character", id: partnerChar.id }],
     authorUserId: ownUser.id,
     setting: null,
-    locationSlug: null,
+    locationSlug,
     logDate: null,
     tags: [],
     bodyMarkdown: "Hallo!",
@@ -172,6 +173,63 @@ describe("createDialogue", () => {
       }),
     ).rejects.toThrow("Charakter nicht gefunden.");
   });
+
+  it.each(["draft", "deleted", "converted"] as const)(
+    "weist bei der Auflösung einen nicht mehr verfügbaren Charakter zurück (%s)",
+    async (state) => {
+      const ownUser = await insertUser();
+      const partnerUser = await insertUser();
+      const own = await insertCharacter({ playerId: ownUser.id });
+      const partner = await insertCharacter({ playerId: partnerUser.id });
+      await sql`
+        UPDATE characters
+        SET is_draft = ${state === "draft"},
+            deleted_at = CASE WHEN ${state === "deleted"} THEN NOW() END
+        WHERE id = ${partner.id}
+      `;
+      if (state === "converted") {
+        const npc = await insertNpcEntry();
+        await sql`
+          INSERT INTO character_npc_conversions (character_id, archive_entry_id, original_status)
+          VALUES (${partner.id}, ${npc.id}, 'retired')
+        `;
+      }
+
+      await expect(
+        createDialogue({
+          title: "Ein Gespräch",
+          ownSpeaker: { kind: "character", id: own.id },
+          partners: [{ kind: "character", id: partner.id }],
+          authorUserId: ownUser.id,
+          setting: null,
+          locationSlug: null,
+          logDate: null,
+          tags: [],
+          bodyMarkdown: "Hallo!",
+          subscribeSelf: true,
+        }),
+      ).rejects.toBeInstanceOf(DialogueCharacterNotFoundError);
+    },
+  );
+
+  it.each(["published", "draft", "deleted"] as const)(
+    "übernimmt einen Ort nur aus einem veröffentlichten Eintrag (%s)",
+    async (state) => {
+      await sql`
+        INSERT INTO archive_entries (slug, title, category, content, is_draft, deleted_at)
+        VALUES ('treffpunkt', 'Treffpunkt', 'location', '', ${state === "draft"},
+                CASE WHEN ${state === "deleted"} THEN NOW() END)
+      `;
+      const { entryId } = await setupDialogue("treffpunkt");
+      const [entry] = await sql<{ location: { slug: string; title: string } | null }[]>`
+        SELECT metadata->'location' AS location FROM archive_entries WHERE id = ${entryId}
+      `;
+
+      expect(entry.location).toEqual(
+        state === "published" ? { slug: "treffpunkt", title: "Treffpunkt" } : null,
+      );
+    },
+  );
 });
 
 describe("postDialogueMessage", () => {

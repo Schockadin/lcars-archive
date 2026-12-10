@@ -577,6 +577,7 @@ export default function DevGalleryPage() {
           talents={DEMO_TALENTS}
           focuses={DEMO_FOCUSES}
           campaignRules={DEMO_RULES}
+          ingameYear={2241}
           ruleModules={[]}
         />
       </section>
@@ -636,6 +637,8 @@ export default function DevGalleryPage() {
           rank="Lieutenant"
           species="Vulkanier"
           portrait={null}
+          dateOfBirth="2215-05-20"
+          ingameYear={2241}
           expandable={false}
           stats={{
             ...EMPTY_CHARACTER_STATS,

@@ -1,4 +1,5 @@
 import { cacheTag, cacheLife } from "next/cache";
+import type { Fragment } from "postgres";
 import sql from "@/lib/db";
 import { recordRevision } from "@/lib/contentRevisions";
 import { cacheTags } from "@/lib/cacheTags";
@@ -1067,6 +1068,7 @@ export interface OwnCharacterStats {
   species: string | null;
   // Rang der Akte — steht auf dem Bogen, wird aber dort nicht bearbeitet.
   rank: string | null;
+  dateOfBirth: string | null;
   appearance?: CharacterAppearance;
   stats: CharacterStats;
 }
@@ -1077,86 +1079,31 @@ export async function getOwnCharacterStats(
   userId: number,
   characterId: number,
 ): Promise<OwnCharacterStats | null> {
-  const rows = await sql<
-    {
-      id: number;
-      slug: string;
-      name: string;
-      portrait: string | null;
-      portrait_source: string | null;
-      portrait_crop: unknown;
-      species: string | null;
-      rank: string | null;
-      appearance: CharacterAppearance;
-      stats: unknown;
-    }[]
-  >`
-    SELECT id, slug, name, portrait,
-           metadata ->> 'portraitSource' AS portrait_source,
-           metadata -> 'portraitCrop'    AS portrait_crop,
-           -- Rang und Spezies pflegt die App in metadata (siehe
-           -- createCharacter/updateOwnCharacterContent); die gleichnamigen
-           -- Spalten stammen aus dem Vault-Ingest und bleiben bei einem in der
-           -- App angelegten Charakter leer. Erst metadata, dann die Spalte:
-           -- sonst stünde auf dem Bogen nichts, obwohl beides gepflegt ist.
-           COALESCE(NULLIF(metadata ->> 'rank', ''), rank) AS rank,
-           COALESCE(
-             NULLIF(
-               (SELECT string_agg(value, ', ')
-                FROM jsonb_array_elements_text(
-                  CASE WHEN jsonb_typeof(metadata -> 'species') = 'array'
-                       THEN metadata -> 'species' ELSE '[]'::jsonb END
-                ) AS value),
-               ''
-             ),
-             species
-           ) AS species,
-           jsonb_build_object('height', metadata -> 'height', 'weight', metadata -> 'weight',
-             'hairColor', metadata -> 'hairColor', 'eyeColor', metadata -> 'eyeColor',
-             'skinColor', metadata -> 'skinColor') AS appearance,
-           metadata -> 'stats' AS stats
-    FROM characters
-    WHERE id = ${characterId} AND player_id = ${userId} AND deleted_at IS NULL
-    LIMIT 1
-  `;
-  const row = rows[0];
-  if (!row) return null;
-
-  const portraitView = resolvePortraitView(
-    row.portrait,
-    row.portrait_source,
-    typeof row.portrait_crop === "string"
-      ? JSON.parse(row.portrait_crop)
-      : row.portrait_crop,
-  );
-
-  return {
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    // Angezeigt (und ins PDF gereicht) wird das Original; der Ausschnitt
-    // kommt als Anweisung daneben.
-    portrait: portraitView.src,
-    portraitCrop: portraitView.crop,
-    species: row.species,
-    rank: row.rank,
-    appearance: row.appearance,
-    // metadata->'stats' kommt je nach Treiber als Objekt ODER als JSON-String
-    // an (wie metadata selbst, siehe parseCharacter oben).
-    stats: parseCharacterStats(
-      typeof row.stats === "string" ? JSON.parse(row.stats) : row.stats,
-    ),
-  };
+  return loadCharacterStats(sql`id = ${characterId} AND player_id = ${userId}`);
 }
 
-// Dieselben Werte ohne Owner-Bindung — ausschließlich für die Spielleitung
-// (der Aufrufer MUSS gm.access geprüft haben, siehe /characters/[slug]/sheet
-// und die PDF-Route). Getrennt von getOwnCharacterStats, damit an jeder
-// Aufrufstelle sichtbar bleibt, welche der beiden Abfragen die Berechtigung
-// selbst mitbringt und welche sie voraussetzt.
+// Der Aufrufer prüft vorab gm.access.
 export async function getCharacterStatsForGm(
   characterId: number,
 ): Promise<OwnCharacterStats | null> {
+  return loadCharacterStats(sql`id = ${characterId}`);
+}
+
+// Für die Kampagne gilt derselbe Veröffentlichungsfilter wie in der Liste.
+// Der Aufrufer prüft vorab users.browse.
+export async function getPublishedCharacterStats(
+  slug: string,
+): Promise<OwnCharacterStats | null> {
+  return loadCharacterStats(sql`
+    slug = ${slug} AND is_draft = false
+    AND NOT EXISTS (
+      SELECT 1 FROM character_npc_conversions conversion
+      WHERE conversion.character_id = characters.id
+    )
+  `);
+}
+
+async function loadCharacterStats(scope: Fragment): Promise<OwnCharacterStats | null> {
   const rows = await sql<
     {
       id: number;
@@ -1167,6 +1114,7 @@ export async function getCharacterStatsForGm(
       portrait_crop: unknown;
       species: string | null;
       rank: string | null;
+      date_of_birth: string | null;
       appearance: CharacterAppearance;
       stats: unknown;
     }[]
@@ -1191,12 +1139,13 @@ export async function getCharacterStatsForGm(
              ),
              species
            ) AS species,
+           metadata ->> 'dateOfBirth' AS date_of_birth,
            jsonb_build_object('height', metadata -> 'height', 'weight', metadata -> 'weight',
              'hairColor', metadata -> 'hairColor', 'eyeColor', metadata -> 'eyeColor',
              'skinColor', metadata -> 'skinColor') AS appearance,
            metadata -> 'stats' AS stats
     FROM characters
-    WHERE id = ${characterId} AND deleted_at IS NULL
+    WHERE deleted_at IS NULL AND (${scope})
     LIMIT 1
   `;
   const row = rows[0];
@@ -1220,7 +1169,10 @@ export async function getCharacterStatsForGm(
     portraitCrop: portraitView.crop,
     species: row.species,
     rank: row.rank,
+    dateOfBirth: row.date_of_birth,
     appearance: row.appearance,
+    // metadata->'stats' kommt je nach Treiber als Objekt ODER als JSON-String
+    // an (wie metadata selbst, siehe parseCharacter oben).
     stats: parseCharacterStats(
       typeof row.stats === "string" ? JSON.parse(row.stats) : row.stats,
     ),

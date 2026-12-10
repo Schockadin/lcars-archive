@@ -15,6 +15,8 @@ const GESCHUETZT = [
   "/user/import",
   "/user/mission-logs/new",
   "/user/dialogues/new",
+  "/user/campaign/characters",
+  "/user/campaign/characters/erste-figur/sheet",
   "/user/rules",
   "/user/rules/focuses",
   "/user/rules/talents",

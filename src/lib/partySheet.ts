@@ -24,6 +24,7 @@ export interface PartyMember {
   // Für die Bogen-Vorschau, die ein Klick auf den Namen öffnet — dieselben
   // Angaben, die auch auf der Charakterseite in den Bogen gehen.
   species: string | null;
+  dateOfBirth: string | null;
   // Das Portrait-ORIGINAL und der darauf gewählte Ausschnitt — damit die
   // Bogen-Vorschau hier dieselbe Bildstelle zeigt wie die Charakterseite
   // und das PDF (siehe src/lib/portraitCrop.ts).
@@ -54,6 +55,7 @@ export async function getPartySheet(): Promise<PartyMember[]> {
       metadata: {
         stats?: unknown;
         rank?: string;
+        dateOfBirth?: string | null;
         portraitSource?: string | null;
         portraitCrop?: unknown;
       } | null;
@@ -99,6 +101,7 @@ export async function getPartySheet(): Promise<PartyMember[]> {
       playerName: row.playerName,
       rank: row.rank,
       species: row.species,
+      dateOfBirth: row.metadata?.dateOfBirth ?? null,
       portrait: portraitView.src,
       portraitCrop: portraitView.crop,
       bioHtml: row.bioHtml,

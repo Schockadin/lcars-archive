@@ -39,6 +39,7 @@ import type { ArchiveParticipant, ArchiveLocationRef } from "@/types/archive";
 type SqlClient = postgres.ISql;
 
 export class DialogueSlugCollisionError extends Error {}
+export class DialogueCharacterNotFoundError extends Error {}
 export class DialogueClosedError extends Error {}
 export class DialogueMessageNotFoundError extends Error {}
 export class DialogueMessageForbiddenError extends Error {}
@@ -285,6 +286,11 @@ export async function createDialogue(
       FROM characters c
       LEFT JOIN users u ON u.id = c.player_id
       WHERE c.id = ANY(${charIds})
+        AND c.deleted_at IS NULL AND c.is_draft = false
+        AND NOT EXISTS (
+          SELECT 1 FROM character_npc_conversions conversion
+          WHERE conversion.character_id = c.id
+        )
     `;
     const npcRows = await tx<{ id: number; slug: string; name: string }[]>`
       SELECT id, slug, title AS name FROM archive_entries
@@ -298,7 +304,7 @@ export async function createDialogue(
         speaker.kind === "character"
           ? charById.get(speaker.id)
           : npcById.get(speaker.id);
-      if (!row) throw new Error("Charakter nicht gefunden.");
+      if (!row) throw new DialogueCharacterNotFoundError("Charakter nicht gefunden.");
       return { speaker, slug: row.slug, name: row.name };
     });
     const own = resolved[0];
@@ -312,6 +318,7 @@ export async function createDialogue(
       const [loc] = await tx<{ title: string }[]>`
         SELECT title FROM archive_entries
         WHERE slug = ${input.locationSlug} AND category = 'location'
+          AND deleted_at IS NULL AND is_draft = false
       `;
       if (loc) location = { slug: input.locationSlug, title: loc.title };
     }

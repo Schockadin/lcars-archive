@@ -323,6 +323,15 @@ describe("getNpcOptions — veröffentlicht oder Entwurf", () => {
     expect(found?.isDraft).toBe(true);
     expect(canView(found!.isDraft, found!.ownerUserId, null)).toBe(false);
   });
+
+  it("liefert für die Gesprächserstellung nur veröffentlichte NPCs", async () => {
+    const published = await insertNpcEntry({ title: "Wirtin Sareth" });
+    await insertNpcEntry({ title: "Halbfertig", isDraft: true });
+
+    const options = await getNpcOptions({ publishedOnly: true });
+
+    expect(options.map((npc) => npc.id)).toEqual([published.id]);
+  });
 });
 
 // Aliase: wie bei Charakteren weitere Namen desselben Eintrags. Sie liegen in

@@ -38,7 +38,7 @@ export const BASE_RULE_MODULE: RuleModuleDefinition = {
       id: "advancement",
       title: "Erschaffung und Steigerung",
       body:
-        "Die Kampagne verwendet die unter „Steigerungsregeln“ gepflegten AP-Kosten, Erschaffungsbudgets und Vergaben. Die Spielleitung kann diese Vorgaben für die Runde anpassen; die jeweils aktiven Werte stehen unter „Regeln“ → „Steigerungsregeln“.",
+        "Die Kampagne verwendet die unter „Steigerungsregeln“ gepflegten AP-Kosten, Erschaffungsbudgets und Vergaben. Die Spielleitung kann diese Vorgaben für die Runde anpassen; die jeweils aktiven Werte stehen unter „Kampagne“ → „Steigerungsregeln“.",
     },
   ],
   resources: [],

@@ -73,7 +73,7 @@ export function GmCampaignGuide() {
         <p>
           Im eingeklappten Bereich <strong>„Steigerungsregeln“</strong> legst du
           Kosten, Erschaffungsbudgets und AP-Vorgaben fest. Spielende können
-          die aktuellen Werte unter <strong>„Regeln“ → „Steigerungsregeln“</strong>
+          die aktuellen Werte unter <strong>„Kampagne → Steigerungsregeln“</strong>
           {" "}nachlesen.
         </p>
       </GuideSection>

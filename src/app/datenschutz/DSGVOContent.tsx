@@ -142,10 +142,11 @@ export default function DSGVOContent({ year }: { year: number }) {
           GM/Admin angezeigt.
         </p>
         <p>
-          Zum Charakter einer Person gehören neben der Akte auch ihre{" "}
-          freiwilligen Angaben zur Größe, zum Gewicht und zu Haar-, Augen- und
-          Hautfarbe der Spielfigur, die auch im Charakterbogen und dessen PDF
-          angezeigt werden, sowie ihre{" "}
+          Zur Charakterakte gehören freiwillige Angaben zur Größe, zum Gewicht,
+          zu Haar-, Augen- und Hautfarbe und zum Geburtsdatum der Spielfigur.
+          Diese Angaben erscheinen im Charakterbogen und dessen PDF. Das Alter
+          ergibt sich aus dem Geburtsjahr der Figur und dem aktuellen Ingame-Jahr.
+          Zur Akte gehören außerdem die{" "}
           <strong>Charakterwerte</strong> (Attribute, Disziplinen, Talente,
           Schwerpunkte, ausgewählte Spezies und Species Abilities, die Rolle,
           ihr Role Bonus und die weiteren Angaben des Bogens; dazu zählen auch
@@ -166,9 +167,14 @@ export default function DSGVOContent({ year }: { year: number }) {
           ebenfalls gespeichert wird der Account, der die letzte Änderung
           vorgenommen hat. Dazu gehören das gemeinsame STA-2e-Basismodul und
           optionale, von der Spielleitung verwaltete Module.
-          Diese Angaben werden mit dem Charakterbogen nach den jeweiligen
-          Zugriffsregeln angezeigt; Vorschau und PDF nutzen für gelernte Spells
-          die aktuelle Technomage-Moduldefinition. Hinzu kommt ein{" "}
+          Das erste Blatt veröffentlichter Bögen ist unter „Kampagne → Charaktere“
+          für angemeldete Konten mit Kampagnenzugriff einsehbar. Es enthält
+          Angaben zur Spielfigur und deren Spielwerte. Im Gesprächsformular
+          erscheinen die Namen der möglichen Gesprächspartner und ihrer
+          Spieler:innen. Die vollständige Bogenansicht und der PDF-Export sind
+          der zugeordneten Person und der Spielleitung zugänglich. Vorschau und
+          PDF nutzen für gelernte Spells die aktuelle Technomage-Moduldefinition.
+          Hinzu kommt ein{" "}
           <strong>Erfahrungspunkte-Konto</strong>. Dieses Konto ist ein
           Buchungsjournal: Jede Gutschrift und jede Steigerung wird dauerhaft
           mit Betrag, Grund, Zeitpunkt und dem Account festgehalten, der sie

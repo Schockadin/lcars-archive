@@ -7,6 +7,7 @@ import {
 } from "@/lib/characters";
 import { listTalents } from "@/lib/talents";
 import { listCampaignRules } from "@/lib/campaignRules";
+import { getIngameYear } from "@/lib/campaign";
 import { getCampaignRuleModule } from "@/lib/campaignRuleModules";
 import { getApAccount } from "@/lib/characterAp";
 import { getMissionBook } from "@/lib/missionBook";
@@ -211,19 +212,24 @@ export async function renderCharacterArchivePdf(input: {
   } = await loadPdfTools();
   const merged = await PDFDocument.create();
   if (input.includeCharacter) {
-    const [talents, bio, campaignRules, apAccount, technomageModule] = await Promise.all([
-      listTalents(),
-      getCharacterBioMarkdown(input.characterId),
-      listCampaignRules(),
-      getApAccount(input.characterId),
-      getCampaignRuleModule("technomage"),
-    ]);
+    const [talents, bio, campaignRules, apAccount, technomageModule, ingameYear] =
+      await Promise.all([
+        listTalents(),
+        getCharacterBioMarkdown(input.characterId),
+        listCampaignRules(),
+        getApAccount(input.characterId),
+        getCampaignRuleModule("technomage"),
+        getIngameYear(),
+      ]);
     await appendPdf(
       merged,
       await renderCharacterSheetPdf({
         name: character.name,
         rank: character.rank,
         species: character.species,
+        appearance: character.appearance,
+        dateOfBirth: character.dateOfBirth,
+        ingameYear,
         portrait: character.portrait,
         portraitCrop: character.portraitCrop,
         stats: character.stats,

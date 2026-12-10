@@ -101,11 +101,7 @@ export default async function CharakterPage({ params }: Props) {
     ...character,
     bio: await addStoredContentLinkPreviews(character.bio ?? ""),
   };
-  // Angezeigtes Alter: aus Geburtsdatum + Ingame-Jahr abgeleitet, sonst das
-  // manuell gepflegte metadata.age als Fallback (siehe campaign.ts).
-  const displayAge =
-    inferAgeFromDateOfBirth(character.metadata.dateOfBirth, ingameYear) ??
-    character.metadata.age;
+  const displayAge = inferAgeFromDateOfBirth(character.metadata.dateOfBirth, ingameYear);
   const isOwner = viewer?.userId === character.player_id;
   const isGM = viewerHasPermission(viewer, "gm.access");
   const documents =

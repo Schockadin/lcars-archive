@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { verifySession, requireMatchingFormUserId } from "@/lib/dal";
-import { canPlayNpcs, canView, getViewer } from "@/lib/visibility";
+import { canPlayNpcs, getViewer } from "@/lib/visibility";
 import {
   getCharactersForUser,
   getCharactersWithPlayers,
@@ -10,6 +10,7 @@ import { getNpcOptions } from "@/lib/archive";
 import { parseSpeakerKey, sameSpeaker } from "@/lib/dialogueSpeaker";
 import { listGmUsers, getUserById } from "@/lib/users";
 import {
+  DialogueCharacterNotFoundError,
   DialogueNpcSpeakerRequiredError,
   DialogueSlugCollisionError,
   createDialogue,
@@ -69,19 +70,16 @@ export async function createDialogueAction(
   // assignCharacterAction in src/app/admin/actions.ts.
   const viewer = await getViewer();
   const playsNpcs = canPlayNpcs(viewer);
-  // NPCs (Datenbank-Einträge der Kategorie "npc") stehen als Gesprächspartner offen, soweit
-  // diese Person sie überhaupt sehen darf; als EIGENER Sprecher-Charakter nur
-  // denen, die NPCs spielen (Spielleitung/Administration).
-  const npcs = (await getNpcOptions()).filter((npc) =>
-    canView(npc.isDraft, npc.ownerUserId, viewer),
-  );
+  // Veröffentlichte NPCs können als Gesprächspartner auftreten. Als
+  // eigene Sprecher sind sie der Spielleitung und Administration vorbehalten.
+  const npcs = await getNpcOptions({ publishedOnly: true });
   const ownCharacters = await getCharactersForUser(session.userId);
   const ownIsNpc = ownSpeaker.kind === "npc";
   const isKnownNpc = (id: number) => npcs.some((n) => n.id === id);
   if (
     ownIsNpc
       ? !(playsNpcs && isKnownNpc(ownSpeaker.id))
-      : !ownCharacters.some((c) => c.id === ownSpeaker.id)
+      : !ownCharacters.some((c) => c.id === ownSpeaker.id && !c.is_draft)
   ) {
     return { error: "Ungültiger eigener Charakter." };
   }
@@ -178,6 +176,7 @@ export async function createDialogueAction(
     participantNames = result.participantNames;
   } catch (err) {
     if (
+      err instanceof DialogueCharacterNotFoundError ||
       err instanceof DialogueSlugCollisionError ||
       err instanceof DialogueNpcSpeakerRequiredError
     ) {

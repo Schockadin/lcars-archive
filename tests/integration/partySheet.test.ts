@@ -24,13 +24,18 @@ async function setStats(id: number, stats: Record<string, unknown>) {
 describe("getPartySheet", () => {
   it("nimmt nur zugewiesene, aktive Charaktere", async () => {
     const user = await insertUser();
-    await insertCharacter({ name: "Spielfigur", playerId: user.id });
+    const character = await insertCharacter({ name: "Spielfigur", playerId: user.id });
+    await sql`
+      UPDATE characters SET metadata = ${sql.json({ dateOfBirth: "2215-05-20" })}
+      WHERE id = ${character.id}
+    `;
     // Ein NPC hat kein Konto.
     await insertCharacter({ name: "NPC ohne Konto" });
 
     const party = await getPartySheet();
     expect(party.map((m) => m.name)).toEqual(["Spielfigur"]);
     expect(party[0].playerName).toBe(user.name);
+    expect(party[0].dateOfBirth).toBe("2215-05-20");
   });
 
   it("übergeht Entwürfe und zurückgezogene Akten", async () => {

@@ -22,6 +22,7 @@ import {
 } from "@/lib/characters";
 import { listTalents } from "@/lib/talents";
 import { listCampaignRules } from "@/lib/campaignRules";
+import { getIngameYear } from "@/lib/campaign";
 import { getApAccount } from "@/lib/characterAp";
 import { getViewer, viewerHasPermission } from "@/lib/visibility";
 import PageMeta from "@/components/PageMeta";
@@ -70,10 +71,11 @@ export default async function CharacterSheetPage({ params }: Props) {
   // Blatt 2 braucht den Talent-Katalog (der Regeltext steht nicht am
   // Charakter) und die Hausregeln der Runde — dieselben Quellen wie im
   // PDF-Export.
-  const [talents, campaignRules, account] = await Promise.all([
+  const [talents, campaignRules, account, ingameYear] = await Promise.all([
     listTalents(),
     listCampaignRules(),
     getApAccount(sheet.id),
+    sheet.dateOfBirth ? getIngameYear() : null,
   ]);
   const bioHtml = await addStoredContentLinkPreviews(character.bio ?? "");
 
@@ -109,6 +111,8 @@ export default async function CharacterSheetPage({ params }: Props) {
             rank: sheet.rank,
             species: sheet.species,
             appearance: sheet.appearance,
+            dateOfBirth: sheet.dateOfBirth,
+            ingameYear,
             portrait: sheet.portrait,
             portraitCrop: sheet.portraitCrop,
             stats: sheet.stats,

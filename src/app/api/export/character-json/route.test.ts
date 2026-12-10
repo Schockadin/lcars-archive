@@ -54,6 +54,7 @@ describe("GET /api/export/character-json", () => {
       portraitCrop: { zoom: 1, x: 50, y: 50 },
       species: "Vulkanier",
       rank: "Lieutenant",
+      dateOfBirth: null,
       stats: EMPTY_CHARACTER_STATS,
     });
   });

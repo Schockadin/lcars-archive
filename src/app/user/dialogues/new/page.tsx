@@ -4,7 +4,7 @@ import PageMeta from "@/components/PageMeta";
 import { requireOwnCharacters } from "../../dal";
 import { getCharactersWithPlayers } from "@/lib/characters";
 import { listGmUsers } from "@/lib/users";
-import { canPlayNpcs, canView, getViewer } from "@/lib/visibility";
+import { canPlayNpcs, getViewer } from "@/lib/visibility";
 import { getAllArchiveEntries, getNpcOptions } from "@/lib/archive";
 import { getMostRecentLogDate } from "@/lib/missions";
 import CreateDialogueForm from "./CreateDialogueForm";
@@ -22,13 +22,8 @@ export default async function NewDialoguePage() {
   // niemand außer dem Owner sichtbar (siehe canView in visibility.ts).
   const publishedCharacters = characters.filter((c) => !c.is_draft);
 
-  // NPCs als Gegenüber: angeboten wird, was diese Person sehen darf —
-  // öffentliche NPCs allen, intern gehaltene nur mit den entsprechenden
-  // Rechten (canView, wie überall sonst).
   const viewer = await getViewer();
-  const npcs = (await getNpcOptions()).filter((npc) =>
-    canView(npc.isDraft, npc.ownerUserId, viewer),
-  );
+  const npcs = await getNpcOptions({ publishedOnly: true });
   // Wer NPCs spielt, darf ein Gespräch auch AUS SICHT eines NPC beginnen —
   // für diese Person ist die Seite deshalb auch ohne eigenen Charakter
   // sinnvoll.

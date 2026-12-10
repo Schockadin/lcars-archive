@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { fireEvent } from "@testing-library/react";
 import HeaderUserNav from "./HeaderUserNav";
@@ -15,11 +15,15 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/login/actions", () => ({ logout: vi.fn() }));
 vi.mock("@/lib/swCache", () => ({ clearServiceWorkerPageCache: vi.fn() }));
 
+afterEach(() => {
+  pathname.current = "/user";
+});
+
 function menuButtons(): string[] {
   return screen
     .getAllByRole("button")
     .map((button) => button.textContent ?? "")
-    .filter((label) => label === "Regeln" || label === "Leitung" || label === "Admin");
+    .filter((label) => label === "Kampagne" || label === "Leitung" || label === "Admin");
 }
 
 function menuEintraege(): string[] {
@@ -27,9 +31,9 @@ function menuEintraege(): string[] {
 }
 
 describe("HeaderUserNav: getrennte Staff-Menüs", () => {
-  it("zeigt einem GM das Leitungs-Menü und mit Leserecht das Regel-Menü", () => {
+  it("zeigt einem GM das Leitungs-Menü und mit Leserecht das Kampagnenmenü", () => {
     render(<HeaderUserNav permissions={["gm.access", "users.browse"]} />);
-    expect(menuButtons()).toEqual(["Regeln", "Leitung"]);
+    expect(menuButtons()).toEqual(["Kampagne", "Leitung"]);
   });
 
   it("zeigt einer reinen Administration nur das Admin-Menü", () => {
@@ -41,7 +45,7 @@ describe("HeaderUserNav: getrennte Staff-Menüs", () => {
     render(
       <HeaderUserNav permissions={["gm.access", "admin.access", "users.manage", "users.browse"]} />,
     );
-    expect(menuButtons()).toEqual(["Regeln", "Leitung", "Admin"]);
+    expect(menuButtons()).toEqual(["Kampagne", "Leitung", "Admin"]);
   });
 
   it("zeigt einem reinen db-admin nur das Admin-Menü (DB-Recht genügt)", () => {
@@ -49,9 +53,9 @@ describe("HeaderUserNav: getrennte Staff-Menüs", () => {
     expect(menuButtons()).toEqual(["Admin"]);
   });
 
-  it("zeigt ohne Staff-Rechte nur das Regel-Menü, wenn Leserecht besteht", () => {
+  it("zeigt ohne Staff-Rechte nur das Kampagnenmenü, wenn Leserecht besteht", () => {
     render(<HeaderUserNav permissions={["content.follow", "users.browse"]} />);
-    expect(menuButtons()).toEqual(["Regeln"]);
+    expect(menuButtons()).toEqual(["Kampagne"]);
   });
 });
 
@@ -72,17 +76,19 @@ describe("HeaderUserNav: Profil-Menü", () => {
     ]);
   });
 
-  it("zeigt den Charaktere-Eintrag mit eigenen Figuren", () => {
+  it("verlinkt eigene Figuren unter Meine Charaktere", () => {
     render(<HeaderUserNav permissions={["users.browse"]} hasCharacters />);
 
     fireEvent.click(screen.getByRole("button", { name: /Profil/ }));
     expect(menuEintraege()).toEqual([
-      "Charaktere",
+      "Meine Charaktere",
       "Meine Inhalte",
       "Meine Dateien",
       "Meine Notizen",
       "Einstellungen",
     ]);
+    expect(screen.getByRole("menuitem", { name: "Meine Charaktere" }))
+      .toHaveAttribute("href", "/user/characters");
   });
 
   // Sonst säße eine Spieler-Rolle ohne Akte in einer Sackgasse: Seit „Neuer
@@ -93,7 +99,7 @@ describe("HeaderUserNav: Profil-Menü", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Profil/ }));
     expect(menuEintraege()).toEqual([
-      "Charaktere",
+      "Meine Charaktere",
       "Meine Inhalte",
       "Meine Dateien",
       "Meine Notizen",
@@ -107,7 +113,7 @@ describe("HeaderUserNav: Profil-Menü", () => {
     render(<HeaderUserNav permissions={["users.browse"]} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Profil/ }));
-    expect(menuEintraege()).not.toContain("Charaktere");
+    expect(menuEintraege()).not.toContain("Meine Charaktere");
   });
 });
 
@@ -149,14 +155,27 @@ describe("HeaderUserNav: Gliederung des Leitungs-Menüs", () => {
     ]);
   });
 
-  it("bietet Steigerungsregeln und Kataloge über das Buch-Menü an", () => {
+  it("bietet Charaktere vor Steigerungsregeln und Katalogen im Kampagnenmenü an", () => {
     render(<HeaderUserNav permissions={["users.browse"]} />);
-    expect(screen.getByRole("button", { name: /Regeln/ })).toContainHTML(renderToStaticMarkup(<BookIcon />));
-    fireEvent.click(screen.getByRole("button", { name: /Regeln/ }));
-    expect(menuEintraege()).toEqual(["Steigerungsregeln", "Schwerpunkte", "Talente"]);
+    expect(screen.getByRole("button", { name: /Kampagne/ })).toContainHTML(renderToStaticMarkup(<BookIcon />));
+    fireEvent.click(screen.getByRole("button", { name: /Kampagne/ }));
+    expect(menuEintraege()).toEqual(["Charaktere", "Steigerungsregeln", "Schwerpunkte", "Talente"]);
+    expect(screen.getByRole("menuitem", { name: "Charaktere" })).toHaveAttribute("href", "/user/campaign/characters");
     expect(screen.getByRole("menuitem", { name: "Steigerungsregeln" })).toHaveAttribute("href", "/user/rules");
     expect(screen.getByRole("menuitem", { name: "Schwerpunkte" })).toHaveAttribute("href", "/user/rules/focuses");
     expect(screen.getByRole("menuitem", { name: "Talente" })).toHaveAttribute("href", "/user/rules/talents");
+  });
+
+  it.each([
+    "/user/campaign/characters",
+    "/user/campaign/characters/tuvok/sheet",
+    "/user/rules/talents",
+  ])("markiert das Kampagnenmenü auf %s als aktiv", (path) => {
+    pathname.current = path;
+    render(<HeaderUserNav permissions={["users.browse"]} />);
+
+    expect(screen.getByRole("button", { name: "Kampagne" })).toHaveClass("lcars-menu-active");
+    expect(screen.getByRole("button", { name: "Profil" })).not.toHaveClass("lcars-menu-active");
   });
 
   it("führt im Leitungs-Menü direkt zur Missionsverwaltung", () => {
@@ -188,7 +207,6 @@ describe("HeaderUserNav: Hilfe", () => {
     expect(screen.getByRole("link", { name: "Hilfe" }).className).toContain(
       "lcars-menu-active",
     );
-    pathname.current = "/user";
   });
 
   // Das Fragezeichen ist hier die eigentliche Beschriftung (siehe

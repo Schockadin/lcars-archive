@@ -8,6 +8,7 @@ import { getAdvancementRules } from "@/lib/advancementSettings";
 import { listTalents } from "@/lib/talents";
 import { listFocuses } from "@/lib/focuses";
 import { listCampaignRules } from "@/lib/campaignRules";
+import { getIngameYear } from "@/lib/campaign";
 import CharacterHeadPanel from "./CharacterHeadPanel";
 import CharacterPortraitPanel from "./CharacterPortraitPanel";
 import CharacterValuesPanel from "./CharacterValuesPanel";
@@ -76,6 +77,7 @@ export default async function OwnCharacterPage({ params }: Props) {
     documents,
     archiveOptions,
     ruleModules,
+    ingameYear,
   ] = await Promise.all([
     getApAccount(sheet.id),
     getAdvancementRules(),
@@ -88,6 +90,7 @@ export default async function OwnCharacterPage({ params }: Props) {
     listCharacterDocuments(character.id),
     getCharacterArchiveOptions(session.userId, character.id),
     listCampaignRuleModules(),
+    getIngameYear(),
   ]);
   const activeCharacterModules = ruleModules
     .filter(
@@ -208,6 +211,8 @@ export default async function OwnCharacterPage({ params }: Props) {
                             rank: sheet.rank,
                             species: sheet.species,
                             appearance: sheet.appearance,
+                            dateOfBirth: character.dateOfBirth,
+                            ingameYear,
                             portrait: sheet.portrait,
                             portraitCrop: sheet.portraitCrop,
                             stats: sheet.stats,

@@ -184,6 +184,7 @@ test.describe("Charakter-Assistent", () => {
     for (const [key, value] of Object.entries({ height: "182.5", weight: "76.25", hairColor: "weiß", eyeColor: "grün", skinColor: "blau" })) {
       await page.locator(`#wizard-${key}`).fill(value);
     }
+    await page.locator("#wizard-dateOfBirth").fill("2215-05-20");
     await page.getByRole("tab", { name: "Dateien" }).click();
 
     const preview = page.locator("#character-wizard .pf-preview");
@@ -192,6 +193,9 @@ test.describe("Charakter-Assistent", () => {
     for (const [label, value] of [["Größe", "182,5 cm"], ["Gewicht", "76,25 kg"], ["Haarfarbe", "weiß"], ["Augenfarbe", "grün"], ["Hautfarbe", "blau"]]) {
       await expect(firstPage.getByLabel(label, { exact: true })).toHaveText(value);
     }
+    await expect(firstPage.getByLabel("Geburtsdatum", { exact: true })).toHaveText(
+      "20.05.2215 (26 Jahre)",
+    );
     // Blatt 1 Personalakte, Blatt 2 Spickzettel, Blatt 3 Regeln, Blatt 4
     // Biografie. Die Blattnamen stehen im Titelreiter der STA-Kopfzeile
     // (.pf-doc-tab); Blatt 1 trägt seinen Reiter in der gedruckten Grafik.

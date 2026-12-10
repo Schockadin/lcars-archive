@@ -315,7 +315,7 @@ function NavDropdown({
                 )}
                 {entries.map((item) => {
                   // Unterseiten färben ihren Eintrag mit ein (z.B.
-                  // /user/characters/12/stats → „Charaktere"). Ausgenommen
+                  // /user/characters/12/stats → „Meine Charaktere"). Ausgenommen
                   // ist „Einstellungen" (/user), dessen Pfad Präfix ALLER
                   // User-Seiten ist — dort bleibt es beim exakten Vergleich.
                   const active =
@@ -355,7 +355,7 @@ export default function HeaderUserNav({
 }: {
   permissions: string[];
   // Ob mit dem Konto mindestens ein Charakter verknüpft ist. Entscheidet
-  // allein darüber, ob „Charaktere" auch OHNE das Recht „Inhalte anlegen"
+  // allein darüber, ob „Meine Charaktere" auch OHNE das Recht „Inhalte anlegen"
   // erscheint (z.B. eine Leserolle, der die Spielleitung eine Akte zugewiesen
   // hat) — wer anlegen darf, sieht den Punkt ohnehin, siehe unten.
   hasCharacters?: boolean;
@@ -377,7 +377,7 @@ export default function HeaderUserNav({
   // dem Logout sprengte das die Zeile, und drei der sechs Pills führten in
   // denselben Bereich (/user).
   //
-  // „Charaktere" (/user/characters) sieht, wer dort etwas zu tun hat: eine
+  // „Meine Charaktere" (/user/characters) sieht, wer dort etwas zu tun hat: eine
   // verknüpfte Akte ODER das Recht, eine anzulegen. Der zweite Fall war eine
   // Sackgasse — der Punkt hing allein an hasCharacters, und seit „Neuer
   // Charakter" aus „Meine Inhalte" ausgezogen ist, führte für eine
@@ -389,18 +389,24 @@ export default function HeaderUserNav({
   const mayCreateCharacter = permissions.includes("content.create");
   const profileItems: NavMenuItem[] = [
     ...(hasCharacters || mayCreateCharacter
-      ? [{ href: "/user/characters", label: "Charaktere" }]
+      ? [{ href: "/user/characters", label: "Meine Charaktere" }]
       : []),
     { href: "/user/content", label: "Meine Inhalte" },
     { href: "/user/files", label: "Meine Dateien" },
     { href: "/user/notes", label: "Meine Notizen" },
     { href: "/user", label: "Einstellungen" },
   ];
-  const playerRulesItems = visibleItems([
+  const campaignItems = visibleItems([
+    { href: "/user/campaign/characters", label: "Charaktere", permission: "users.browse" },
     { href: "/user/rules", label: "Steigerungsregeln", permission: "users.browse" },
     { href: "/user/rules/focuses", label: "Schwerpunkte", permission: "users.browse" },
     { href: "/user/rules/talents", label: "Talente", permission: "users.browse" },
   ], permissions);
+
+  const isCampaignRoute =
+    pathname === "/user/rules" ||
+    pathname.startsWith("/user/rules/") ||
+    pathname.startsWith("/user/campaign/");
 
   const gmItems = visibleItems(GM_ITEMS, permissions);
   const adminItems = visibleItems(ADMIN_ITEMS, permissions);
@@ -418,19 +424,21 @@ export default function HeaderUserNav({
         label="Profil"
         icon={<ProfileNavIcon />}
         items={profileItems}
-        active={pathname === "/user" || (pathname.startsWith("/user/") && !pathname.startsWith("/user/rules"))}
+        active={pathname === "/user" || (pathname.startsWith("/user/") && !isCampaignRoute)}
         placement={placement}
         slotClassName="lcars-usernav-slot--profile"
       />
 
-      {playerRulesItems.length > 0 && <NavDropdown
-        label="Regeln"
-        icon={<BookIcon />}
-        items={playerRulesItems}
-        active={pathname.startsWith("/user/rules")}
-        placement={placement}
-        slotClassName="lcars-usernav-slot--rules"
-      />}
+      {campaignItems.length > 0 && (
+        <NavDropdown
+          label="Kampagne"
+          icon={<BookIcon />}
+          items={campaignItems}
+          active={isCampaignRoute}
+          placement={placement}
+          slotClassName="lcars-usernav-slot--rules"
+        />
+      )}
 
       {gmItems.length > 0 && (
         <NavDropdown
@@ -466,7 +474,7 @@ export default function HeaderUserNav({
           minimal-ui.css) — das Fragezeichen IST hier die Beschriftung, in
           jeder Oberfläche dasselbe Zeichen wie auf den Seiten. Im
           Header-Raster rutscht er per CSS neben den Logout in die untere
-          Reihe. Die erste Reihe enthält Profil, Regeln und Leitung (siehe
+          Reihe. Die erste Reihe enthält Profil, Kampagne und Leitung (siehe
           header.css). */}
       <Link
         href="/tutorial"

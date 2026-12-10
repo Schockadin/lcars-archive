@@ -70,6 +70,7 @@ import {
 import type { CharacterStats } from "@/types/characterStats";
 import type { CharacterAppearance } from "@/types/character";
 import { characterAppearanceLines } from "@/lib/characterAppearance";
+import { formatDateOfBirth, inferAgeFromDateOfBirth } from "@/lib/campaignFormat";
 import {
   DEFAULT_CROP,
   pdfCropBox,
@@ -403,6 +404,8 @@ export interface CharacterSheetPdfInput {
   rank: string | null;
   species: string | null;
   appearance?: CharacterAppearance;
+  dateOfBirth?: string | null;
+  ingameYear?: number | null;
   portrait: string | null;
   // Der auf dem Original gewählte Ausschnitt (siehe src/lib/portraitCrop.ts).
   portraitCrop?: PortraitCrop | null;
@@ -537,6 +540,10 @@ function SheetPage({ input }: { input: CharacterSheetPdfInput }) {
   const departments = stats.departments as unknown as Record<string, number | null>;
   const maxStress = computeStress(stats);
   const appearanceValues = new Map(characterAppearanceLines(input.appearance).map(({ label, value }) => [label, value]));
+  const birthDate = formatDateOfBirth(
+    input.dateOfBirth,
+    inferAgeFromDateOfBirth(input.dateOfBirth, input.ingameYear),
+  );
 
   return (
     <Page size={[PAGE_WIDTH, PAGE_HEIGHT]} style={styles.page}>
@@ -580,6 +587,7 @@ function SheetPage({ input }: { input: CharacterSheetPdfInput }) {
       <Field box={HEAD_BOXES.hairColor} value={appearanceValues.get("Haarfarbe") ?? null} />
       <Field box={HEAD_BOXES.eyeColor} value={appearanceValues.get("Augenfarbe") ?? null} />
       <Field box={HEAD_BOXES.skinColor} value={appearanceValues.get("Hautfarbe") ?? null} />
+      <Field box={HEAD_BOXES.dateOfBirth} value={birthDate} />
 
       {ATTRIBUTE_FIELDS.map((field) => {
         const value = attributes[field.key];

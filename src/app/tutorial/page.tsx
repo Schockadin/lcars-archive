@@ -365,7 +365,7 @@ export default function TutorialPage() {
               <p>
                 Unter <strong>„Profil → Meine Inhalte“</strong> (Menü oben,
                 sobald du eingeloggt bist — dort liegen auch{" "}
-                <strong>„Charaktere“</strong> und{" "}
+                <strong>„Meine Charaktere“</strong> und{" "}
                 <strong>„Einstellungen“</strong>) findest du zwei klar getrennte
                 Bereiche: <strong>„Neue Inhalte“</strong> mit den
                 Anlegen-Knöpfen — jeder öffnet sein Formular in einem Fenster
@@ -440,10 +440,8 @@ export default function TutorialPage() {
                 begonnen hat).
               </p>
               <p>
-                <strong>Deine Charaktere</strong> haben einen eigenen Menüpunkt:
-                Unter <strong>„Profil“</strong> steht{" "}
-                <strong>„Charaktere“</strong>, sobald du entweder einen
-                Charakter verknüpft hast oder selbst welche anlegen darfst — als{" "}
+                <strong>„Profil → Meine Charaktere“</strong> erscheint, sobald
+                du einen Charakter verknüpft hast oder selbst welche anlegen darfst — als{" "}
                 <strong>Spieler</strong> also von Anfang an, auch vor deiner
                 ersten Figur. Dort stehen alle deine Charaktere (auch Entwürfe)
                 mit Knöpfen zum Veröffentlichen, Öffnen und Löschen — und dort
@@ -451,7 +449,7 @@ export default function TutorialPage() {
                 nächsten Abschnitt <strong>„Charaktererschaffung“</strong> —
                 dort gesammelt, weil es der längste Ablauf im ganzen Archiv ist.
                 Denselben Text öffnet das <strong>Fragezeichen</strong> neben
-                der Überschrift als Fenster — auf der Seite „Charaktere“, im
+                der Überschrift als Fenster — auf der Seite „Meine Charaktere“, im
                 Anlege-Assistenten und auf der Seite jedes deiner Charaktere. Du
                 kannst also mitten im Ausfüllen nachschlagen, ohne die Seite zu
                 verlassen.
@@ -479,7 +477,7 @@ export default function TutorialPage() {
                 niemanden außer dir sichtbar, nicht einmal für die Spielleitung
                 (Ausnahme: Missionen sehen alle aus der Spielleitung, da sie
                 kein Einzel-Owner-Modell haben), erscheint aber bereits unter
-                „Meine Inhalte“ bzw. „Charaktere“, dort deutlich markiert.
+                „Meine Inhalte“ bzw. „Meine Charaktere“, dort deutlich markiert.
               </p>
               <p>
                 <strong>Interne Textabschnitte.</strong>{" "}
@@ -539,6 +537,12 @@ export default function TutorialPage() {
             label="Charaktererschaffung"
           >
             <CharacterCreationGuide />
+            <p className="lcars-text mt-[12px]">
+              Ein hinterlegtes <strong>Geburtsdatum</strong> erscheint auf der
+              Charakterseite und oben auf dem ersten Blatt des Charakterbogens,
+              auch im PDF. Steht das aktuelle Ingame-Jahr fest, steht das Alter in
+              Klammern dahinter.
+            </p>
             <p className="lcars-text mt-[12px]">
               Auf deiner eigenen Charakterseite kannst du Personalakte,
               Biografie sowie Charakter- und Modulwerte über „JSON herunterladen“ als

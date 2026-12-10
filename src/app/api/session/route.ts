@@ -48,7 +48,7 @@ export async function GET() {
   //   Minuten (siehe lib/users.ts).
   // - Rollen-Map laden und explizit durchreichen, damit userPermissions gegen
   //   die aktuellen (evtl. bearbeiteten/eigenen) Rollen auflöst.
-  // - hasCharacters steuert den „Charaktere"-Menüpunkt (HeaderUserNav): nur
+  // - hasCharacters steuert den Menüpunkt „Meine Charaktere" (HeaderUserNav): nur
   //   User mit mindestens einem verknüpften Charakter bekommen ihn. Bewusst
   //   eine eigene EXISTS-Abfrage statt der vollen Charakterliste.
   const [, roleMap, hasCharacters] = user
