@@ -54,8 +54,8 @@ async function portraitMatrix(bytes: Buffer): Promise<number[]> {
 
 describe("Porträtausschnitt im Charakterbogen-PDF", () => {
   it.each([
-    ["mittig", { zoom: 1, x: 50, y: 50 }, [325.5, 0, 0, -162.75, -41.625, 222.75]],
-    ["herangezoomt und versetzt", { zoom: 1.5, x: 30, y: 70 }, [488.25, 0, 0, -244.125, -54.6, 247.1625]],
+    ["mittig", { zoom: 1, x: 50, y: 50 }, [325.5, 0, 0, -162.75, -89.625, 162.75]],
+    ["herangezoomt und versetzt", { zoom: 1.5, x: 30, y: 70 }, [488.25, 0, 0, -244.125, -102.6, 187.1625]],
   ] as const)("entspricht dem Ausschnitt im Browser (%s)", async (_label, crop, expected) => {
     const bytes = await renderPersonnelFilePdf({
       name: "Erste Figur",
@@ -68,7 +68,8 @@ describe("Porträtausschnitt im Charakterbogen-PDF", () => {
 
     // Wie im Browser füllt `cover` den Bildkasten von 195 × 217 px. Zoom
     // und Position verankern das Bild am selben Punkt. Die Matrix des PDF
-    // verwendet dafür Punkte (0,75 pt/px) und die Unterkante des Bildes.
+    // verwendet dafür Punkte (0,75 pt/px) und die Unterkante des Bildes
+    // relativ zum Bildkasten. Dessen Seitentransformation steht separat.
     const matrix = await portraitMatrix(bytes);
     expect(matrix).toHaveLength(expected.length);
     expected.forEach((value, index) => expect(matrix[index]).toBeCloseTo(value, 3));
