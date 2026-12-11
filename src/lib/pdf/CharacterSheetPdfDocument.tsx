@@ -33,6 +33,7 @@ import {
   StyleSheet,
   renderToBuffer,
 } from "@react-pdf/renderer";
+import type { ReactNode } from "react";
 import { toPdfBlocks } from "./markdownBlocks";
 import {
   SHEET_BLUE,
@@ -399,7 +400,7 @@ function ListBox({ box, entries }: { box: Box; entries: string[] }) {
   );
 }
 
-export interface CharacterSheetPdfInput {
+interface PersonnelFilePdfInput {
   name: string;
   rank: string | null;
   species: string | null;
@@ -410,6 +411,9 @@ export interface CharacterSheetPdfInput {
   // Der auf dem Original gewählte Ausschnitt (siehe src/lib/portraitCrop.ts).
   portraitCrop?: PortraitCrop | null;
   stats: CharacterStats;
+}
+
+export interface CharacterSheetPdfInput extends PersonnelFilePdfInput {
   earnedAp: number;
   // Katalog für den Spickzettel — der Regeltext steht nicht am Charakter.
   talents: Talent[];
@@ -534,7 +538,7 @@ function CheckBox({
   );
 }
 
-function SheetPage({ input }: { input: CharacterSheetPdfInput }) {
+function SheetPage({ input }: { input: PersonnelFilePdfInput }) {
   const { stats } = input;
   const attributes = stats.attributes as unknown as Record<string, number | null>;
   const departments = stats.departments as unknown as Record<string, number | null>;
@@ -551,7 +555,7 @@ function SheetPage({ input }: { input: CharacterSheetPdfInput }) {
 
       {/* Das Portrait im Bildkasten oben links. Fehlt es oder ist es nicht
           abrufbar, bleibt der Kasten leer — ein fehlgeschlagener Bild-Download
-          darf den Export nicht scheitern lassen (siehe renderCharacterSheetPdf). */}
+          darf den Export nicht scheitern lassen (siehe renderSheetDocument). */}
       {input.portrait && (
         <Portrait src={input.portrait} crop={input.portraitCrop} />
       )}
@@ -895,41 +899,46 @@ function BiographyPage({ input }: { input: CharacterSheetPdfInput }) {
   );
 }
 
-export async function renderCharacterSheetPdf(
+async function renderSheetDocument(
+  input: PersonnelFilePdfInput,
+  supplements?: ReactNode,
+): Promise<Buffer> {
+  const title = `Charakterbogen ${input.name}`;
+  function render(portrait: string | null) {
+    return renderToBuffer(
+      <Document title={title} author="Neo-Archiv" creator="Neo-Archiv">
+        <SheetPage input={{ ...input, portrait }} />
+        {supplements}
+      </Document>,
+    );
+  }
+
+  try {
+    return await render(input.portrait);
+  } catch (err) {
+    // Ein nicht abrufbares Portrait soll den Export nicht verhindern.
+    if (!input.portrait) throw err;
+    return render(null);
+  }
+}
+
+export function renderPersonnelFilePdf(
+  input: PersonnelFilePdfInput,
+): Promise<Buffer> {
+  return renderSheetDocument(input);
+}
+
+export function renderCharacterSheetPdf(
   input: CharacterSheetPdfInput,
 ): Promise<Buffer> {
-  const document = (
-    <Document
-      title={`Charakterbogen ${input.name}`}
-      author="Neo-Archiv"
-      creator="Neo-Archiv"
-    >
-      <SheetPage input={input} />
+  return renderSheetDocument(input, (
+    <>
       {(input.stats.talents.length > 0 ||
         isTechnomageRole(input.stats.characterRole)) && (
         <CheatSheetPage input={input} />
       )}
       <RulesPage input={input} />
       <BiographyPage input={input} />
-    </Document>
-  );
-
-  try {
-    return await renderToBuffer(document);
-  } catch (err) {
-    // Häufigste Ursache: das Portrait liegt hinter einer Adresse, die der
-    // Server nicht laden kann. Lieber ein Bogen ohne Bild als gar keiner.
-    if (!input.portrait) throw err;
-    return renderToBuffer(
-      <Document title={`Charakterbogen ${input.name}`}>
-        <SheetPage input={{ ...input, portrait: null }} />
-        {(input.stats.talents.length > 0 ||
-          isTechnomageRole(input.stats.characterRole)) && (
-          <CheatSheetPage input={input} />
-        )}
-        <RulesPage input={input} />
-        <BiographyPage input={input} />
-      </Document>,
-    );
-  }
+    </>
+  ));
 }

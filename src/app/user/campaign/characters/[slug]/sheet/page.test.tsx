@@ -57,6 +57,12 @@ describe("Charakterbogen in der Kampagne", () => {
     expect(screen.getByText("USS Endeavour")).toBeVisible();
     expect(container.querySelectorAll("article .pf-sheet")).toHaveLength(1);
     expect(container.querySelector("article .pf-doc")).toBeNull();
-    expect(screen.queryByRole("link", { name: /PDF|Biografie/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Biografie/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "PDF herunterladen" })).toHaveAttribute(
+      "href",
+      "/api/export/campaign-character-sheet/erste-figur",
+    );
+    expect(screen.getByRole("link", { name: "PDF herunterladen" })).toHaveAttribute("download");
+    expect(screen.getByRole("button", { name: "PDF drucken" })).toBeVisible();
   });
 });

@@ -307,6 +307,9 @@ export function UserRulesGuide() {
         Unter <strong>„Kampagne → Charaktere“</strong> findest du die
         veröffentlichten Charaktere der Runde. Mit <strong>„Charakterbogen anzeigen“</strong>
         {" "}öffnest du das erste Blatt mit den persönlichen Daten und Spielwerten.
+        Über <strong>„PDF herunterladen“</strong> speicherst du dieses Blatt.
+        <strong>„PDF drucken“</strong> öffnet den Druckdialog für die PDF-Datei.
+        Über <strong>„PDF öffnen“</strong> erreichst du bei Bedarf den PDF-Viewer.
         Wenn ein Gespräch mit der Figur möglich ist, öffnet
         {" "}<strong>„Gespräch starten“</strong> das Gesprächsformular über der
         Liste. Die Figur ist dort schon als Gesprächspartner ausgewählt.
