@@ -85,8 +85,9 @@ export default function ImpressumContent() {
         </p>
         <p>
           Unter „Kampagne → Charaktere“ können berechtigte Konten das erste
-          Blatt der Bögen veröffentlichter Spielfiguren ansehen und mit
-          verfügbaren Gesprächspartnern ein Gespräch beginnen. Eigene Figuren
+          Blatt der Bögen veröffentlichter Spielfiguren ansehen, als PDF
+          herunterladen und drucken. Mit verfügbaren Gesprächspartnern
+          können sie dort ein Gespräch beginnen. Eigene Figuren
           werden unter „Profil → Meine Charaktere“ verwaltet.
         </p>
         <p>

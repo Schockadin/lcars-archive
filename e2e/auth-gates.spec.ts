@@ -62,3 +62,14 @@ test("/api/export/mission-book gibt Gästen kein PDF", async ({ page }) => {
   const type = response?.headers()["content-type"] ?? "";
   expect(type).not.toContain("application/pdf");
 });
+
+test("Kampagnen-Charakterbögen gibt es nur mit Anmeldung als PDF", async ({ request }) => {
+  for (const query of ["", "?inline=1"]) {
+    const response = await request.get(`/api/export/campaign-character-sheet/erste-figur${query}`, {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(307);
+    expect(new URL(response.headers().location ?? "", response.url()).pathname).toBe("/login");
+    expect(response.headers()["content-type"] ?? "").not.toContain("application/pdf");
+  }
+});

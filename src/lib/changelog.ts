@@ -147,6 +147,17 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.15",
+    title: "Kampagnen-Charakterbögen als PDF",
+    items: [
+      {
+        text: "Unter „Kampagne → Charaktere“ kannst du das erste Blatt des Charakterbogens als PDF herunterladen oder direkt drucken.",
+        category: "export",
+        tutorial: "mein-bereich",
+      },
+    ],
+  },
+  {
     version: "2.14",
     title: "Charakterbögen in der Kampagne",
     items: [

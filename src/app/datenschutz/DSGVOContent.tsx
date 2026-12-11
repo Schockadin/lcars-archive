@@ -168,11 +168,13 @@ export default function DSGVOContent({ year }: { year: number }) {
           vorgenommen hat. Dazu gehören das gemeinsame STA-2e-Basismodul und
           optionale, von der Spielleitung verwaltete Module.
           Das erste Blatt veröffentlichter Bögen ist unter „Kampagne → Charaktere“
-          für angemeldete Konten mit Kampagnenzugriff einsehbar. Es enthält
-          Angaben zur Spielfigur und deren Spielwerte. Im Gesprächsformular
-          erscheinen die Namen der möglichen Gesprächspartner und ihrer
-          Spieler:innen. Die vollständige Bogenansicht und der PDF-Export sind
-          der zugeordneten Person und der Spielleitung zugänglich. Vorschau und
+          für angemeldete Konten mit Kampagnenzugriff einsehbar und als PDF
+          zum Speichern und Drucken verfügbar. Es enthält Angaben zur
+          Spielfigur, ihr Porträt im gespeicherten Ausschnitt und ihre
+          Spielwerte. Im Gesprächsformular erscheinen
+          die Namen der möglichen Gesprächspartner und ihrer Spieler:innen.
+          Die vollständige Fassung können die zugeordnete Person und die
+          Spielleitung ansehen und als PDF exportieren. Vorschau und
           PDF nutzen für gelernte Spells die aktuelle Technomage-Moduldefinition.
           Hinzu kommt ein{" "}
           <strong>Erfahrungspunkte-Konto</strong>. Dieses Konto ist ein
