@@ -461,7 +461,9 @@ function Portrait({
   // kennt kein transform, aber overflow: hidden am <View> und objectFit/
   // objectPosition am <Image> (siehe pdfCropBox in src/lib/portraitCrop.ts).
   // Gespeichert ist das unbeschnittene Original.
-  const box = pdfCropBox(crop ?? DEFAULT_CROP, PHOTO_BOX);
+  // Der äußere Kasten verwendet PDF-Punkte. Auch die innere Bildgröße und
+  // die Zoom-Verschiebung müssen in derselben Einheit berechnet werden.
+  const box = pdfCropBox(crop ?? DEFAULT_CROP, { width: pt(w), height: pt(h) });
   return (
     <>
       <View style={{ ...boxStyle(PHOTO_BOX), overflow: "hidden" }}>
