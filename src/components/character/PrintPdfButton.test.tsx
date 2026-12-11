@@ -12,6 +12,7 @@ describe("PDF drucken", () => {
   it("öffnet den Druckdialog des PDF-Frames und bietet die PDF-Ansicht an", () => {
     render(<PrintPdfButton pdfUrl={pdfUrl} />);
     const requestPrint = screen.getByRole("button", { name: "PDF drucken" });
+    requestPrint.focus();
     fireEvent.click(requestPrint);
 
     const frame = screen.getByTitle("Charakterbogen zum Drucken");
@@ -25,7 +26,8 @@ describe("PDF drucken", () => {
 
     fireEvent.load(frame);
 
-    expect(pdfWindow.focus).toHaveBeenCalledOnce();
+    expect(pdfWindow.focus).not.toHaveBeenCalled();
+    expect(requestPrint).toHaveFocus();
     expect(pdfWindow.print).toHaveBeenCalledOnce();
     expect(frame).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "PDF öffnen" })).toHaveAttribute("href", pdfUrl);

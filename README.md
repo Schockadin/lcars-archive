@@ -368,9 +368,11 @@ Admin-Panel) sichert seither den laufenden Datenbestand — siehe
   wie das Festschreiben in EINER Transaktion.
 - **Kampagne** — unter `/user/campaign/characters` stehen die veröffentlichten
   Charaktere. Spielende können dort das erste Blatt eines Charakterbogens
-  ansehen, als PDF herunterladen oder direkt drucken. Bei verfügbaren
-  Gesprächspartnern öffnet sich das Gesprächsformular. `/user/rules` zeigt die
-  aktuellen Steigerungsregeln aus
+  ansehen, als PDF herunterladen oder direkt drucken. Das PDF übernimmt den
+  Porträtausschnitt aus der Bogenansicht. Falls der Druckdialog ausbleibt,
+  zeigt „PDF öffnen“ dieselbe Datei im PDF-Viewer des Browsers.
+  Bei verfügbaren Gesprächspartnern öffnet sich das Gesprächsformular.
+  `/user/rules` zeigt die aktuellen Steigerungsregeln aus
   `campaign_settings.advancement_rules` schreibgeschützt. Die Spielleitung
   bearbeitet diese Werte unter `/gm/campaign`. Zum Menü „Kampagne“ gehören
   auch die Schwerpunkt- und Talentkataloge. Die Oberfläche „Weitere Regeln“ ist

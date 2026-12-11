@@ -24,7 +24,6 @@ export default function PrintPdfButton({ pdfUrl }: { pdfUrl: string }) {
       const contentType = frame.contentDocument?.contentType;
       // Eine abgelaufene Sitzung kann zu einer HTML-Seite umleiten.
       if (pdfWindow && (!contentType || contentType === "application/pdf")) {
-        pdfWindow.focus();
         pdfWindow.print();
         phase = "requested";
       }

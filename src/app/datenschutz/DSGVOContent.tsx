@@ -170,7 +170,8 @@ export default function DSGVOContent({ year }: { year: number }) {
           Das erste Blatt veröffentlichter Bögen ist unter „Kampagne → Charaktere“
           für angemeldete Konten mit Kampagnenzugriff einsehbar und als PDF
           zum Speichern und Drucken verfügbar. Es enthält Angaben zur
-          Spielfigur und deren Spielwerte. Im Gesprächsformular erscheinen
+          Spielfigur, ihr Porträt im gespeicherten Ausschnitt und ihre
+          Spielwerte. Im Gesprächsformular erscheinen
           die Namen der möglichen Gesprächspartner und ihrer Spieler:innen.
           Die vollständige Fassung können die zugeordnete Person und die
           Spielleitung ansehen und als PDF exportieren. Vorschau und

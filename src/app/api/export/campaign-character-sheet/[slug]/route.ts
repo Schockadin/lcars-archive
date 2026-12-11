@@ -1,4 +1,5 @@
 import { getIngameYear } from "@/lib/campaign";
+import { resolveCharacterSheetPortrait } from "@/lib/pdf/characterSheetPortrait";
 import { getPublishedCharacterStats } from "@/lib/characters";
 import { requireNonGuest } from "@/lib/dal";
 import { renderPersonnelFilePdf } from "@/lib/pdf/CharacterSheetPdfDocument";
@@ -15,14 +16,18 @@ export async function GET(
     return new Response("Charakter nicht gefunden.", { status: 404 });
   }
 
+  const [ingameYear, portrait] = await Promise.all([
+    sheet.dateOfBirth ? getIngameYear() : null,
+    resolveCharacterSheetPortrait(sheet.id, sheet.portrait),
+  ]);
   const pdf = await renderPersonnelFilePdf({
     name: sheet.name,
     rank: sheet.rank,
     species: sheet.species,
     appearance: sheet.appearance,
     dateOfBirth: sheet.dateOfBirth,
-    ingameYear: sheet.dateOfBirth ? await getIngameYear() : null,
-    portrait: sheet.portrait,
+    ingameYear,
+    portrait,
     portraitCrop: sheet.portraitCrop,
     stats: sheet.stats,
   });
