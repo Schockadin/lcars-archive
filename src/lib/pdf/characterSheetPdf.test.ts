@@ -39,11 +39,13 @@ async function portraitMatrix(bytes: Buffer): Promise<number[]> {
   const resources = page.node.lookup(PDFName.of("Resources"), PDFDict);
   const images = resources.lookup(PDFName.of("XObject"), PDFDict);
   const portraitName = images.entries().find(([, ref]) => {
-    const image = pdf.context.lookupMaybe(ref, PDFRawStream);
-    return image?.dict.lookupMaybe(PDFName.of("Width"), PDFNumber)?.asNumber() === 4
+    const image = pdf.context.lookup(ref);
+    return image instanceof PDFRawStream
+      && image.dict.lookupMaybe(PDFName.of("Width"), PDFNumber)?.asNumber() === 4
       && image.dict.lookupMaybe(PDFName.of("Height"), PDFNumber)?.asNumber() === 2;
   })?.[0].toString();
-  const stream = page.node.lookup(PDFName.of("Contents"), PDFRawStream);
+  const stream = page.node.lookup(PDFName.of("Contents"));
+  if (!(stream instanceof PDFRawStream)) throw new Error("PDF-Seiteninhalt fehlt.");
   const operators = Buffer.from(decodePDFRawStream(stream).decode()).toString("ascii");
   const matrix = [...operators.matchAll(/^([\d. -]+) cm\n(\/\S+) Do$/gm)]
     .find(([, , name]) => name === portraitName)?.[1];
