@@ -365,8 +365,8 @@ export default function TutorialPage() {
             <div className="lcars-text flex flex-col gap-[12px]">
               <p>
                 Datenbank-Einträge werden standardmäßig aus neuen veröffentlichten
-                Logbüchern und Ereignisblöcken der Missionschronik mit Cloudflare
-                Workers AI ergänzt, wenn Titel oder Alias in der Quelle vorkommen
+                Logbüchern und Ereignisblöcken der Missionschronik mit OpenAI
+                ergänzt, wenn Titel oder Alias in der Quelle vorkommen
                 und neue belegte Informationen erkannt werden. Die Ergänzung
                 verweist auf die Quelle und der bisherige Text bleibt erhalten.
                 Im Bearbeiten-Formular kannst du die KI-Aktualisierung pro Eintrag

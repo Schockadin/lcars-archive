@@ -1,10 +1,15 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import sql from "@/lib/db";
 import { runArchiveUpdateStep } from "@/lib/archiveUpdates";
 
 vi.mock("@/lib/revalidate", () => ({ revalidateArchiveEntry: vi.fn() }));
 vi.mock("@/lib/realtimeServer", () => ({ publishContentChanged: vi.fn() }));
 vi.mock("@/lib/embeddingSync", () => ({ syncEmbeddings: vi.fn() }));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 async function fixtures() {
   const [entry] = await sql<{ id: number }[]>`
@@ -82,24 +87,54 @@ it("does not match names hidden in private source text", async () => {
   expect(generate).not.toHaveBeenCalled();
 });
 
-it("sends only public source and entry text to Workers AI", async () => {
-  const { mission } = await fixtures();
-  vi.stubEnv("CLOUDFLARE_ACCOUNT_ID", "test-account");
-  vi.stubEnv("CLOUDFLARE_AI_API_TOKEN", "test-token");
-  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body));
-    expect(JSON.stringify(body.messages)).not.toContain("Geheim");
-    expect(JSON.stringify(body.messages)).not.toContain("Vertraulich");
-    expect(JSON.parse(body.messages[1].content).aliase).toEqual(["Alpha-Station"]);
-    expect(JSON.stringify(body.messages)).toContain("Alpha-Station");
-    return Response.json({ success: true, result: { response: '{"addition":null}' } });
-  });
+it("sends only public text to OpenAI and saves a verified structured addition", async () => {
+  const { entry, mission } = await fixtures();
+  vi.stubEnv("OPENAI_API_KEY", "test-token");
+  vi.stubEnv("OPENAI_ARCHIVE_UPDATE_MODEL", "");
+  const fetchMock = vi.fn<typeof fetch>(async () => Response.json({
+    choices: [{
+      finish_reason: "stop",
+      message: { content: JSON.stringify({
+        addition: "Die Station wurde repariert.",
+        evidence: "Die Alpha-Station wurde repariert.",
+      }) },
+    }],
+  }));
   vi.stubGlobal("fetch", fetchMock);
-  try {
-    expect(await runArchiveUpdateStep([mission], null)).toBe("unchanged");
-    expect(fetchMock).toHaveBeenCalledOnce();
-  } finally {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  }
+  expect(await runArchiveUpdateStep([mission], null)).toBe("updated");
+  expect(fetchMock).toHaveBeenCalledOnce();
+  const [[url, init]] = fetchMock.mock.calls;
+  expect(url).toBe("https://api.openai.com/v1/chat/completions");
+  expect(new Headers(init?.headers).get("authorization")).toBe("Bearer test-token");
+  const body = JSON.parse(String(init?.body));
+  expect(body).toMatchObject({
+    model: "gpt-5.4-mini",
+    store: false,
+    response_format: { type: "json_schema", json_schema: { strict: true } },
+  });
+  expect(JSON.stringify(body.messages)).not.toContain("Geheim");
+  expect(JSON.stringify(body.messages)).not.toContain("Vertraulich");
+  expect(JSON.parse(body.messages[1].content)).toMatchObject({
+    aliase: ["Alpha-Station"],
+    bisher: "Alt",
+    quelle: { text: "Die Alpha-Station wurde repariert." },
+  });
+  const [row] = await sql<{ source_md: string }[]>`SELECT source_md FROM archive_entries WHERE id = ${entry}`;
+  expect(row.source_md).toContain("Die Station wurde repariert.");
+});
+
+it.each([401, 403, 404, 429, 503])("keeps the pair retryable after OpenAI HTTP %s", async (status) => {
+  const { entry, mission } = await fixtures();
+  vi.stubEnv("OPENAI_API_KEY", "test-token");
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ error: { message: "provider details" } }, { status }))
+    .mockResolvedValueOnce(Response.json({
+      choices: [{ finish_reason: "stop", message: { content: '{"addition":null,"evidence":null}' } }],
+    }));
+  vi.stubGlobal("fetch", fetchMock);
+  await expect(runArchiveUpdateStep([mission], null)).rejects.toThrow(`HTTP ${status}`);
+  const checks = await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`;
+  expect(checks).toHaveLength(0);
+  expect(await runArchiveUpdateStep([mission], null)).toBe("unchanged");
+  expect(await runArchiveUpdateStep([mission], null)).toBe("done");
 });

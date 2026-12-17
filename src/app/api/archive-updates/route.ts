@@ -1,4 +1,4 @@
-import { hasArchiveUpdateConfig, runArchiveUpdateStep } from "@/lib/archiveUpdates";
+import { ArchiveUpdateUnavailableError, hasArchiveUpdateConfig, runArchiveUpdateStep } from "@/lib/archiveUpdates";
 
 export const maxDuration = 30;
 
@@ -9,7 +9,15 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!hasArchiveUpdateConfig()) {
-    return Response.json({ error: "Workers AI nicht konfiguriert" }, { status: 503 });
+    return Response.json({ error: "OpenAI ist für die Archiv-Aktualisierung nicht konfiguriert." }, { status: 503 });
   }
-  return Response.json({ result: await runArchiveUpdateStep(null, null) });
+  try {
+    return Response.json({ result: await runArchiveUpdateStep(null, null) });
+  } catch (error) {
+    if (error instanceof ArchiveUpdateUnavailableError) {
+      console.error("Archiv-KI-Aktualisierung unterbrochen", error.message);
+      return Response.json({ error: error.message }, { status: 503 });
+    }
+    throw error;
+  }
 }

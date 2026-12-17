@@ -89,6 +89,9 @@ test("/tutorial#<abschnitt> klappt den Ziel-Abschnitt automatisch auf", async ({
     .locator("#eigene-inhalte .lcars-accordion-trigger")
     .first();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#eigene-inhalte")).toContainText(
+    "Missionschronik mit OpenAI ergänzt",
+  );
 });
 
 test("die öffentliche Seite erklärt sich über ihr Fragezeichen", async ({
