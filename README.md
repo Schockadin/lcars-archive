@@ -2425,8 +2425,9 @@ Dieses Fan-Projekt steht in keiner Verbindung zu den Rechteinhabern.
 
 ### Automatische Archiv-Aktualisierung (v2.16)
 
-Vor der Auslieferung einmalig die idempotente Migration
+Bei der Ersteinrichtung einmalig die idempotente Migration
 `scripts/migrate-archive-updates.sql` auf der Ziel-Datenbank anwenden.
+Die Umstellung auf OpenAI in v2.17 verwendet das Datenbankschema aus v2.16.
 Die Archiv-Aktualisierung verwendet den bestehenden `OPENAI_API_KEY` mit
 Zugriff auf Chat Completions. Standardmodell ist `gpt-5.4-mini`. Über
 `OPENAI_ARCHIVE_UPDATE_MODEL` lässt sich ein anderes Modell mit Structured
@@ -2448,4 +2449,5 @@ angehängt und in der Versionshistorie abgesichert. Ein Opt-out gilt für
 automatische und manuelle Läufe. Ein Fehler bei einem einzelnen Paar stellt
 dieses für 15 Minuten zurück. Bei OpenAI-Zugriffsfehlern, Limits oder einem
 Serverfehler endet der Lauf mit einer Fehlermeldung. Das Paar kann beim
-nächsten Lauf sofort erneut geprüft werden.
+nächsten Lauf sofort erneut geprüft werden. Bereits erfolgreich geprüfte
+Quellfassungen werden beim Neustart übersprungen.

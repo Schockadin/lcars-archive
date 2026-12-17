@@ -1260,8 +1260,10 @@ export default function TutorialPage() {
                 starten. Wähle die zu berücksichtigenden Missionen aus und starte
                 den Lauf. Jede öffentliche Quellfassung wird pro Eintrag nur
                 einmal erfolgreich geprüft; deaktivierte Einträge bleiben
-                unverändert. Ein unterbrochener Lauf kann fortgesetzt werden,
-                fehlgeschlagene Prüfungen nach 15 Minuten erneut.
+                unverändert. Bei einem OpenAI-Zugriffsfehler oder einem Limit
+                bricht der Lauf mit einer Meldung ab. Nach Behebung kannst du
+                ihn neu starten. Schlägt nur eine einzelne Prüfung fehl, ist
+                dieses Paar nach 15 Minuten wieder prüfbar.
               </p>
               <p>
                 Zusätzlich zu allem oben Genannten hat die Spielleitung ein
