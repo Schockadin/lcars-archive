@@ -30,6 +30,7 @@ const GESCHUETZT = [
   "/gm/chronologie",
   "/admin",
   "/admin/stats",
+  "/admin/scripts",
 ];
 
 for (const pfad of GESCHUETZT) {
@@ -72,4 +73,9 @@ test("Kampagnen-Charakterbögen gibt es nur mit Anmeldung als PDF", async ({ req
     expect(new URL(response.headers().location ?? "", response.url()).pathname).toBe("/login");
     expect(response.headers()["content-type"] ?? "").not.toContain("application/pdf");
   }
+});
+
+test("Archiv-Aktualisierung verlangt das Scheduler-Geheimnis", async ({ request }) => {
+  const result = await request.post("/api/archive-updates");
+  expect(result.status()).toBe(401);
 });

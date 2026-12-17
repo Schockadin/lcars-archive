@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageMeta from "@/components/PageMeta";
 import { LcarsDataRow } from "@/components/lcars";
 import InstallPwaPrompt from "@/app/user/InstallPwaPrompt";
@@ -362,6 +363,18 @@ export default function TutorialPage() {
             label="Eigene Inhalte"
           >
             <div className="lcars-text flex flex-col gap-[12px]">
+              <p>
+                Datenbank-Einträge werden standardmäßig aus neuen veröffentlichten
+                Logbüchern und Ereignisblöcken der Missionschronik mit Cloudflare
+                Workers AI ergänzt, wenn Titel oder Alias in der Quelle vorkommen
+                und neue belegte Informationen erkannt werden. Die Ergänzung
+                verweist auf die Quelle und der bisherige Text bleibt erhalten.
+                Im Bearbeiten-Formular kannst du die KI-Aktualisierung pro Eintrag
+                deaktivieren; dies gilt auch für das Admin-Skript.
+                Entwürfe und private Abschnitte werden nicht verarbeitet.
+                Prüfe KI-Ergänzungen kritisch; ältere Fassungen lassen sich über
+                die Versionshistorie wiederherstellen.
+              </p>
               <p>
                 Unter <strong>„Profil → Meine Inhalte“</strong> (Menü oben,
                 sobald du eingeloggt bist — dort liegen auch{" "}
@@ -1241,6 +1254,15 @@ export default function TutorialPage() {
             label="Spielleitung & Admins"
           >
             <div className="lcars-text flex flex-col gap-[12px]">
+              <p>
+                Unter <Link href="/admin/scripts">Administration → Scripts</Link>
+                können Admins eine nachträgliche KI-Aktualisierung der Datenbank
+                starten. Wähle die zu berücksichtigenden Missionen aus und starte
+                den Lauf. Jede öffentliche Quellfassung wird pro Eintrag nur
+                einmal erfolgreich geprüft; deaktivierte Einträge bleiben
+                unverändert. Ein unterbrochener Lauf kann fortgesetzt werden,
+                fehlgeschlagene Prüfungen nach 15 Minuten erneut.
+              </p>
               <p>
                 Zusätzlich zu allem oben Genannten hat die Spielleitung ein
                 eigenes <strong>„Leitung“</strong>-Menü. Es steht getrennt neben

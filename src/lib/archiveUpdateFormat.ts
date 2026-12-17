@@ -1,0 +1,33 @@
+export function parseArchiveAddition(response: string, sourceBody: string): string | null {
+  const value: unknown = JSON.parse(response.trim());
+  if (!value || typeof value !== "object" || !("addition" in value)) {
+    throw new Error("Ungültiges KI-Antwortformat.");
+  }
+  if (value.addition === null) return null;
+  if (typeof value.addition !== "string") throw new Error("Ungültige Ergänzung.");
+  const addition = value.addition.trim();
+  // Nur kurzer Fließtext, keine fremden Links, HTML, Steuer-Marker oder
+  // Überschriften. Die Quellenverlinkung setzt ausschließlich die App.
+  if (!addition || addition.length > 2000 || /[<>#`]|\[|\]|https?:\/\//i.test(addition)) {
+    throw new Error("Ungültiger Inhalt der KI-Ergänzung.");
+  }
+  if (!("evidence" in value) || typeof value.evidence !== "string"
+      || value.evidence.trim().length < 8
+      || !sourceBody.replace(/\s+/g, " ").includes(value.evidence.trim().replace(/\s+/g, " "))) {
+    throw new Error("Die KI-Ergänzung enthält keinen überprüfbaren Quellenbeleg.");
+  }
+  return addition;
+}
+
+export function appendArchiveAddition(source: string, addition: string, href: string): string {
+  const marker = source.indexOf("<!-- private -->");
+  const suffix = marker === -1 ? "" : source.slice(marker);
+  return [(marker === -1 ? source : source.slice(0, marker)).trimEnd(), `${addition}\n\n(Quelle: [Missionschronik](${href}))`, suffix]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+export function validMissionSelection(value: unknown): value is number[] {
+  return Array.isArray(value) && value.length > 0 &&
+    value.every((id) => typeof id === "number" && Number.isSafeInteger(id) && id > 0 && id <= 2147483647);
+}

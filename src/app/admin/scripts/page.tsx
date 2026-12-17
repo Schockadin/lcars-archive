@@ -9,6 +9,8 @@ import DialogueContentRegeneratePanel from "../DialogueContentRegeneratePanel";
 import LinkAllContentPanel from "../LinkAllContentPanel";
 import TypographyFixPanel from "../TypographyFixPanel";
 import ToastTestPanel from "../ToastTestPanel";
+import ArchiveUpdatePanel from "../ArchiveUpdatePanel";
+import { hasArchiveUpdateConfig, listArchiveUpdateMissions } from "@/lib/archiveUpdates";
 
 export const metadata: Metadata = {
   title: "Scripts",
@@ -30,6 +32,7 @@ export default async function AdminScriptsPage() {
   const admin = await requireAdmin();
   const users = await listAllUsers();
   const roleMap = await getRoleMap();
+  const missions = await listArchiveUpdateMissions();
   const can = (p: Permission) => userCan(admin, p, roleMap);
   const gmOptions = users
     .filter((u) => userCan(u, "missions.manage", roleMap))
@@ -61,6 +64,13 @@ export default async function AdminScriptsPage() {
             <section className="flex flex-col gap-[12px]">
               <h2 className="text-lcars-primary-ink">Gespräche</h2>
               <DialogueContentRegeneratePanel />
+            </section>
+          )}
+
+          {can("admin.access") && (
+            <section className="flex flex-col gap-[12px]">
+              <h2 className="text-lcars-primary-ink">Datenbank aus Missionslogs aktualisieren</h2>
+              <ArchiveUpdatePanel missions={missions} configured={hasArchiveUpdateConfig()} />
             </section>
           )}
 

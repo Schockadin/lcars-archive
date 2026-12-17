@@ -105,7 +105,9 @@ export const DB_TABLE_COLUMNS = {
     "owner_user_id",
     "deleted_at",
     "is_draft",
+    "archive_auto_update_since",
   ],
+  archive_update_checks: ["archive_entry_id", "source_type", "source_id", "source_hash", "processed", "retry_after"],
   character_npc_conversions: [
     "character_id",
     "archive_entry_id",
@@ -550,6 +552,7 @@ export const BACKUP_TABLES = [
   "mission_participants",
   "mission_logs",
   "archive_entries",
+  "archive_update_checks",
   "character_npc_conversions",
   "archive_links",
   "dialogue_messages",

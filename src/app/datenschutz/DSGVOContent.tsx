@@ -504,7 +504,20 @@ export default function DSGVOContent({ year }: { year: number }) {
           Abs. 1 lit. f DSGVO); der Versand erfolgt ebenfalls über Resend.
         </p>
 
-        <h2>4. KI-gestützter Datenbank-Assistent</h2>
+        <h2>4. KI-gestützter Datenbank-Assistent und Archiv-Aktualisierung</h2>
+        <p>
+          Die automatische und durch Admins manuell angestoßene Aktualisierung
+          bestehender Datenbank-Einträge nutzt ebenfalls Cloudflare Workers AI.
+          Zu diesem Zweck werden die veröffentlichten Texte der betroffenen
+          Einträge sowie passende öffentliche Logbuch- bzw. Missionsereignistexte,
+          Titel und Ingame-Daten an Cloudflare übermittelt. Entwürfe, gelöschte
+          Inhalte und als privat markierte Markdown-Abschnitte werden nicht
+          übermittelt. Die Aktualisierung kann je Eintrag im Bearbeiten-Formular
+          deaktiviert werden; dies schließt manuell angestoßene KI-Läufe ein.
+          Die Ergänzung wird mit Quellenverweis gespeichert. Ein Prüfvermerk
+          (Eintrags- und Quell-ID sowie Fingerabdruck der öffentlichen Quelle)
+          verhindert wiederholte Verarbeitung derselben Quellfassung.
+        </p>
         <p>
           Angemeldete Nutzer:innen können über den Datenbank-Assistenten (
           <code>/rag</code> bzw. unterhalb der Suche auf <code>/search</code>)

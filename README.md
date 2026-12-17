@@ -2422,3 +2422,27 @@ Dieses Fan-Projekt steht in keiner Verbindung zu den Rechteinhabern.
 ---
 
 <p align="center"><em>„Live long and prosper.“ 🖖</em></p>
+
+### Automatische Archiv-Aktualisierung (v2.16)
+
+Vor der Auslieferung einmalig die idempotente Migration
+`scripts/migrate-archive-updates.sql` auf der Ziel-Datenbank anwenden.
+Verwendet die bestehende Workers-AI-Konfiguration
+(`CLOUDFLARE_ACCOUNT_ID` oder `R2_ACCOUNT_ID`, `CLOUDFLARE_AI_API_TOKEN`,
+optional `CLOUDFLARE_AI_MODEL`) und `REVALIDATE_SECRET` (Netlify Functions).
+Die Netlify Scheduled Function prüft jede Minute höchstens ein noch nicht
+verarbeitetes Quellen-Ziel-Paar über den geschützten POST-Endpoint
+`/api/archive-updates`. Die erstmalige automatische Prüfung beginnt ab der
+Migration bzw. Aktivierung des Eintrags; für Altbestände dient **Administration
+→ Scripts → Datenbank aus Missionslogs aktualisieren** mit Missionsauswahl.
+Bei einer nicht auf Netlify betriebenen Installation kann ein eigener Scheduler
+den gleichen Endpoint mit `Authorization: Bearer <REVALIDATE_SECRET>` aufrufen.
+
+Nur veröffentlichte, nicht gelöschte Einträge und öffentliche Markdown-Texte
+aus Logbüchern sowie datierten Synopsis-Blöcken veröffentlichter Missionen
+werden geprüft. Titel und Aliase dienen der Vorauswahl; die KI entscheidet,
+ob ein konkreter neuer Fakt vorliegt. Keine Änderungen an Stammdaten:
+Ergänzungen werden mit Quellenlink vor dem optionalen privaten Abschnitt
+angehängt und in der Versionshistorie abgesichert. Ein Opt-out gilt für
+automatische und manuelle Läufe. Ein dauerhaft fehlerhafter KI-Aufruf wird
+für 15 Minuten zurückgestellt und blockiert andere Paare nicht.
