@@ -1,4 +1,4 @@
-export function parseArchiveAddition(response: string): string | null {
+export function parseArchiveAddition(response: string, sourceBody: string): string | null {
   const value: unknown = JSON.parse(response.trim());
   if (!value || typeof value !== "object" || !("addition" in value)) {
     throw new Error("Ungültiges KI-Antwortformat.");
@@ -10,6 +10,11 @@ export function parseArchiveAddition(response: string): string | null {
   // Überschriften. Die Quellenverlinkung setzt ausschließlich die App.
   if (!addition || addition.length > 2000 || /[<>#`]|\[|\]|https?:\/\//i.test(addition)) {
     throw new Error("Ungültiger Inhalt der KI-Ergänzung.");
+  }
+  if (!("evidence" in value) || typeof value.evidence !== "string"
+      || value.evidence.trim().length < 8
+      || !sourceBody.replace(/\s+/g, " ").includes(value.evidence.trim().replace(/\s+/g, " "))) {
+    throw new Error("Die KI-Ergänzung enthält keinen überprüfbaren Quellenbeleg.");
   }
   return addition;
 }
