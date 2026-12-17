@@ -147,6 +147,11 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.17",
+    title: "Fehlerkorrektur für die Datenbank-Aktualisierung",
+    items: [],
+  },
+  {
     version: "2.16",
     title: "Automatische Datenbank-Aktualisierungen",
     items: [

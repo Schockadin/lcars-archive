@@ -20,4 +20,18 @@ describe("ArchiveUpdatePanel", () => {
     expect(archiveUpdateStepAction).toHaveBeenCalledTimes(2);
     expect(archiveUpdateStepAction).toHaveBeenNthCalledWith(1, [2]);
   });
+
+  it("stops the run on an OpenAI error without counting it as a pair failure", async () => {
+    const step = vi.mocked(archiveUpdateStepAction);
+    step.mockReset();
+    step
+      .mockResolvedValueOnce({ result: "updated" })
+      .mockResolvedValueOnce({ error: "OpenAI hat das Anfrage- oder Nutzungslimit erreicht (HTTP 429)." });
+    render(<ArchiveUpdatePanel configured missions={[{ id: 1, title: "Eins" }]} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Eins" }));
+    fireEvent.click(screen.getByRole("button", { name: "Datenbank aktualisieren" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("HTTP 429");
+    expect(screen.getByRole("status")).toHaveTextContent("Unterbrochen: 1 geprüft · 1 ergänzt · 0 Fehler");
+    expect(step).toHaveBeenCalledTimes(2);
+  });
 });

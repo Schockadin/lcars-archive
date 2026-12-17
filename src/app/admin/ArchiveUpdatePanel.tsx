@@ -22,7 +22,11 @@ export default function ArchiveUpdatePanel({ missions, configured }: {
     try {
       for (;;) {
         const { result, error: stepError } = await archiveUpdateStepAction(selected);
-        if (stepError || !result) { setError(stepError ?? "Keine Antwort vom Skript."); return; }
+        if (stepError || !result) {
+          setStatus(`Unterbrochen: ${checked} geprüft · ${updated} ergänzt · ${failed} Fehler`);
+          setError(stepError ?? "Keine Antwort vom Skript.");
+          return;
+        }
         if (result === "done") {
           setStatus(`Fertig: ${checked} Quellen-Ziel-Paare geprüft, ${updated} Ergänzungen, ${failed} Fehler.`);
           if (failed) setError("Fehlgeschlagene Paare können nach 15 Minuten erneut geprüft werden.");
@@ -49,7 +53,7 @@ export default function ArchiveUpdatePanel({ missions, configured }: {
         Entwürfe und bereits geprüfte Quellfassungen werden berücksichtigt.
         Änderungen werden direkt gespeichert; der bisherige Text bleibt erhalten.
       </p>
-      {!configured && <p role="alert">Cloudflare Workers AI ist nicht konfiguriert.</p>}
+      {!configured && <p role="alert">OpenAI ist für die Archiv-Aktualisierung nicht konfiguriert.</p>}
       <fieldset disabled={running || !configured} className="flex flex-col gap-[8px]">
         <legend className="font-bold">Missionen</legend>
         <div className="flex gap-[8px] flex-wrap">
