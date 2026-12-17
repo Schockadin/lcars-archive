@@ -14,6 +14,7 @@ type Candidate = {
   entryId: number;
   slug: string;
   entryTitle: string;
+  entryAliases: unknown[];
   category: string;
   entrySource: string;
   entryVersion: string;
@@ -67,6 +68,8 @@ async function findCandidate(client: ISql, missionIds: number[] | null, only?: C
       FROM sources WHERE btrim(body) <> ''
     )
     SELECT a.id AS "entryId", a.slug, a.title AS "entryTitle", a.category,
+           CASE WHEN jsonb_typeof(a.metadata->'aliases') = 'array'
+             THEN a.metadata->'aliases' ELSE '[]'::jsonb END AS "entryAliases",
            a.source_md AS "entrySource", a.updated_at::text AS "entryVersion",
            s.kind AS "sourceType", s.id AS "sourceId", s.hash AS "sourceHash",
            s.title AS "sourceTitle", s.body AS "sourceBody", s.date AS "sourceDate",
@@ -117,6 +120,7 @@ async function generateAddition(candidate: Candidate): Promise<string | null> {
           role: "user",
           content: JSON.stringify({
             eintrag: candidate.entryTitle,
+            aliase: candidate.entryAliases.filter((alias): alias is string => typeof alias === "string"),
             kategorie: candidate.category,
             bisher: splitPrivate(candidate.entrySource),
             quelle: { mission: candidate.missionTitle, titel: candidate.sourceTitle, datum: candidate.sourceDate, text: candidate.sourceBody },

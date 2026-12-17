@@ -57,8 +57,11 @@ const NO_SERIAL_ID: readonly TableName[] = [
   // haben ebenfalls keine eigene id-Spalte und keine Sequence.
   "editor_drafts",
 ];
+// Tabellen ohne id-Spalte (auch neu hinzugekommene zusammengesetzte
+// Schlüssel wie archive_update_checks) brauchen niemals eine Sequence.
 const SERIAL_TABLES = TABLES.filter(
-  (t) => !(NO_SERIAL_ID as string[]).includes(t),
+  (t) => (DB_TABLE_COLUMNS[t] as readonly string[]).includes("id") &&
+    !NO_SERIAL_ID.includes(t),
 );
 
 // JSONB-Spalten je Tabelle — beim Insert explizit mit sql.json() markiert

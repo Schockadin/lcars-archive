@@ -90,6 +90,7 @@ it("sends only public source and entry text to Workers AI", async () => {
     const body = JSON.parse(String(init?.body));
     expect(JSON.stringify(body.messages)).not.toContain("Geheim");
     expect(JSON.stringify(body.messages)).not.toContain("Vertraulich");
+    expect(JSON.parse(body.messages[1].content).aliase).toEqual(["Alpha-Station"]);
     expect(JSON.stringify(body.messages)).toContain("Alpha-Station");
     return Response.json({ success: true, result: { response: '{"addition":null}' } });
   });

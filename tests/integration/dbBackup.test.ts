@@ -47,6 +47,29 @@ describe("exportDatabaseBackup / importDatabaseBackup", () => {
     expect(summary.tables.find((t) => t.name === "characters")?.rows).toBe(1);
   });
 
+  it("restauriert Archiv-Opt-out und Quellprüfungen ohne eigene id-Sequenz", async () => {
+    const entry = await insertNpcEntry();
+    const mission = await insertMission();
+    const [log] = await sql<{ id: number }[]>`
+      INSERT INTO mission_logs (slug, mission_id, title, content)
+      VALUES ('archive-update-restore', ${mission.id}, 'Log', 'Inhalt') RETURNING id
+    `;
+    await sql`UPDATE archive_entries SET archive_auto_update_since = NULL WHERE id = ${entry.id}`;
+    await sql`
+      INSERT INTO archive_update_checks (archive_entry_id, source_type, source_id, source_hash, processed)
+      VALUES (${entry.id}, 'log', ${log.id}, 'test-hash', true)
+    `;
+    const backup = JSON.parse(JSON.stringify(await exportDatabaseBackup()));
+    await importDatabaseBackup(backup);
+    const [restored] = await sql<{ processed: boolean; disabled: boolean }[]>`
+      SELECT c.processed, a.archive_auto_update_since IS NULL AS disabled
+      FROM archive_update_checks c JOIN archive_entries a ON a.id = c.archive_entry_id
+      WHERE c.archive_entry_id = ${entry.id} AND c.source_type = 'log'
+        AND c.source_id = ${log.id} AND c.source_hash = 'test-hash'
+    `;
+    expect(restored).toMatchObject({ processed: true, disabled: true });
+  });
+
   it("spielt mehrere Zeilen einer Tabelle vollständig ein", async () => {
     for (let i = 0; i < 25; i += 1) {
       await insertCharacter({ name: `Figur ${i}`, slug: `figur-${i}` });
