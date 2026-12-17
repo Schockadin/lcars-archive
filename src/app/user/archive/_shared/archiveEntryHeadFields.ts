@@ -39,4 +39,15 @@ export const archiveEntryHeadFields = [
     name: "aliases",
     label: "Aliase (kommagetrennt)",
   },
+  {
+    kind: "select",
+    name: "autoUpdate",
+    label: "KI-Aktualisierung aus Missionslogs",
+    options: [
+      { value: "enabled", label: "Aktiviert" },
+      { value: "disabled", label: "Deaktiviert" },
+    ],
+    hint: "Neue öffentliche Logbücher und Missionsereignisse können belegte Ergänzungen hinzufügen. Deaktivieren schließt auch das Admin-Skript aus.",
+    fullWidth: true,
+  },
 ] as const satisfies readonly HeadField[];

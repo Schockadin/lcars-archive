@@ -28,7 +28,7 @@ export default function NewArchiveEntryForm({
       initialState={initialState}
       hiddenFields={{ userId }}
       headFields={archiveEntryHeadFields}
-      defaults={{ category: initialCategory }}
+      defaults={{ category: initialCategory, autoUpdate: "enabled" }}
       metadataSlot={
         <ArchiveMetadataSlot
           idPrefix="archive-entry"

@@ -147,6 +147,22 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.16",
+    title: "Automatische Datenbank-Aktualisierungen",
+    items: [
+      {
+        text: "Datenbank-Einträge können belegte Ergänzungen aus neuen öffentlichen Logbüchern und Missionsereignissen erhalten. Die KI-Aktualisierung lässt sich je Eintrag deaktivieren.",
+        category: "inhalte",
+        tutorial: "eigene-inhalte",
+      },
+      {
+        text: "Admins können die Datenbank auch nachträglich anhand ausgewählter Missionen aktualisieren.",
+        category: "spielleitung",
+        tutorial: "spielleitung-admins",
+      },
+    ],
+  },
+  {
     version: "2.15",
     title: "Kampagnen-Charakterbögen als PDF",
     items: [

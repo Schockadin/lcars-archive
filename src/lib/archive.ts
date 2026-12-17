@@ -546,6 +546,7 @@ export async function createArchiveEntry(input: {
   bodyMarkdown: string;
   ownerUserId: number;
   isDraft: boolean;
+  autoUpdateEnabled?: boolean;
   // Vorgerendertes HTML überspringt das eigene renderContentHtml() — genutzt
   // vom Opt-in "Automatisch verlinken" (createArchiveEntryAction), siehe
   // createMission in src/lib/missions.ts für dieselbe Begründung.
@@ -574,11 +575,12 @@ export async function createArchiveEntry(input: {
   const [row] = await sql<{ id: number; slug: string }[]>`
     INSERT INTO archive_entries (
       slug, title, category, content, tags, metadata,
-      source_md, frontmatter, owner_user_id, is_draft, updated_at
+      source_md, frontmatter, owner_user_id, is_draft, updated_at, archive_auto_update_since
     ) VALUES (
       ${slug}, ${input.title}, ${input.category}, ${contentHtml}, ${input.tags},
       ${sql.json(metadata as ReturnType<typeof JSON.parse>)}, ${input.bodyMarkdown},
-      ${sql.json({})}, ${input.ownerUserId}, ${input.isDraft}, NOW()
+      ${sql.json({})}, ${input.ownerUserId}, ${input.isDraft}, NOW(),
+      CASE WHEN ${input.autoUpdateEnabled !== false} THEN NOW() ELSE NULL END
     )
     RETURNING id, slug
   `;
@@ -617,6 +619,7 @@ export interface OwnArchiveEntryForEdit {
   attributeValues: Record<string, string>;
   referenceValues: Record<string, string>;
   isDraft: boolean;
+  autoUpdateEnabled: boolean;
 }
 
 // Für /user/archive/[entryId]/edit — lädt den rohen Markdown-Body
@@ -648,10 +651,12 @@ export async function getOwnArchiveEntryForEdit(
       sourceMarkdown: string;
       metadata: ArchiveMetadata | string;
       isDraft: boolean;
+      autoUpdateEnabled: boolean;
     }[]
   >`
     SELECT id, slug, title, category, tags, COALESCE(source_md, '') AS "sourceMarkdown",
-           metadata, is_draft AS "isDraft"
+           metadata, is_draft AS "isDraft",
+           archive_auto_update_since IS NOT NULL AS "autoUpdateEnabled"
     FROM archive_entries
     WHERE id = ${entryId} AND category != 'dialogue' ${ownerScope}
       AND deleted_at IS NULL
@@ -701,6 +706,7 @@ export async function getOwnArchiveEntryForEdit(
     attributeValues,
     referenceValues,
     isDraft: row.isDraft,
+    autoUpdateEnabled: row.autoUpdateEnabled,
   };
 }
 
@@ -734,6 +740,7 @@ export async function updateOwnArchiveEntryContent(
     referenceValues: Record<string, string>;
     bodyMarkdown: string;
     isDraft: boolean;
+    autoUpdateEnabled?: boolean;
     // Siehe createArchiveEntry oben — Opt-in "Automatisch verlinken".
     contentHtml?: string;
   },
@@ -768,6 +775,10 @@ export async function updateOwnArchiveEntryContent(
     SET title = ${input.title}, category = ${input.category}, tags = ${input.tags},
         content = ${contentHtml}, source_md = ${input.bodyMarkdown},
         metadata = metadata || ${sql.json(metadataPatch as ReturnType<typeof JSON.parse>)},
+        archive_auto_update_since = CASE
+          WHEN ${input.autoUpdateEnabled ?? null}::boolean IS NULL THEN archive_auto_update_since
+          WHEN ${input.autoUpdateEnabled ?? null}::boolean THEN COALESCE(archive_auto_update_since, NOW())
+          ELSE NULL END,
         is_draft = ${input.isDraft}, updated_at = NOW()
     FROM old
     WHERE id = ${entryId} AND category != 'dialogue' ${ownerScope}

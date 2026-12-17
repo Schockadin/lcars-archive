@@ -32,6 +32,7 @@ export default function EditArchiveEntryForm({
         category: entry.category,
         tags: entry.tags.join(", "),
         aliases: entry.aliases.join(", "),
+        autoUpdate: entry.autoUpdateEnabled ? "enabled" : "disabled",
       }}
       metadataSlot={
         <ArchiveMetadataSlot

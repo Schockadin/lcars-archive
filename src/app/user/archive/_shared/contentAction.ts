@@ -91,6 +91,11 @@ export async function archiveEntryAction(
   // Im Entwurf-Modus (ContentEditor.tsx-Checkbox) ist nur der Inhalt
   // optional — siehe canView-Kommentar in src/lib/visibility.ts.
   const isDraft = formData.get("isDraft") === "on";
+  const autoUpdate = formData.get("autoUpdate");
+  if (autoUpdate !== null && autoUpdate !== "enabled" && autoUpdate !== "disabled") {
+    return { error: "Ungültige Einstellung für KI-Aktualisierungen." };
+  }
+  const autoUpdateEnabled = autoUpdate === null ? undefined : autoUpdate === "enabled";
 
   let bodyMarkdown = String(formData.get("bodyMarkdown") ?? "").trim();
   if (!bodyMarkdown && !isDraft) {
@@ -142,6 +147,7 @@ export async function archiveEntryAction(
         referenceValues,
         bodyMarkdown,
         isDraft,
+        autoUpdateEnabled,
         contentHtml,
       },
       asModerator,
@@ -223,6 +229,7 @@ export async function archiveEntryAction(
     referenceValues,
     bodyMarkdown,
     isDraft,
+    autoUpdateEnabled,
     contentHtml,
     ownerUserId: session.userId,
   });
