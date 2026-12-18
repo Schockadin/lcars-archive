@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendArchiveAddition, parseArchiveAddition, validMissionSelection } from "./archiveUpdateFormat";
+import { appendArchiveAdditions, parseArchiveAddition, validMissionSelection } from "./archiveUpdateFormat";
 
 describe("archive update validation", () => {
   it("accepts only a bounded text or an explicit no-op", () => {
@@ -14,10 +14,19 @@ describe("archive update validation", () => {
     expect(() => parseArchiveAddition('{"addition":"Neu","evidence":"Nicht im Quelltext"}', "Anderer Text")).toThrow();
   });
 
-  it("appends before a private suffix, preserving it verbatim", () => {
+  it("appends one section with sources before a private suffix, preserving it verbatim", () => {
     const original = "# Station\n\nAlt\n\n<!-- private -->\nGeheim";
-    const updated = appendArchiveAddition(original, "Neu", "/chronologie/mission/test/log");
-    expect(updated).toBe("# Station\n\nAlt\n\nNeu\n\n(Quelle: [Missionschronik](/chronologie/mission/test/log))\n\n<!-- private -->\nGeheim");
+    const updated = appendArchiveAdditions(original, [
+      { text: "Das Dock wurde\r\n\r\nerweitert.", href: "/chronologie/mission/test/dock" },
+      { text: "Die Station ist wieder in Betrieb.", href: "/chronologie/mission/test/log" },
+    ]);
+    expect(updated).toBe([
+      "# Station\n\nAlt",
+      "## Ergänzungen aus Missionslogs\n\n- Das Dock wurde erweitert. ([Quelle](/chronologie/mission/test/dock))\n"
+        + "- Die Station ist wieder in Betrieb. ([Quelle](/chronologie/mission/test/log))",
+      "<!-- private -->\nGeheim",
+    ].join("\n\n"));
+    expect(appendArchiveAdditions(original, [])).toBe(original);
   });
 
   it("requires a nonempty selection of positive integer mission IDs", () => {

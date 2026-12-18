@@ -10,7 +10,7 @@ import { REVISION_KEEP } from "@/lib/contentRevisionTypes";
 import { syncEmbeddings } from "@/lib/embeddingSync";
 import { revalidateArchiveEntry } from "@/lib/revalidate";
 import { publishContentChanged } from "@/lib/realtimeServer";
-import { appendArchiveAddition, parseArchiveAddition } from "@/lib/archiveUpdateFormat";
+import { appendArchiveAdditions, parseArchiveAddition } from "@/lib/archiveUpdateFormat";
 import { readArchiveUpdate, signArchiveUpdate, type ProposedAddition } from "@/lib/archiveUpdateToken";
 import type { ArchiveUpdateCursor, ArchiveUpdatePreview } from "@/lib/archiveUpdateTypes";
 
@@ -34,6 +34,8 @@ type Candidate = ArchiveUpdateCursor & {
 export type ArchiveUpdateApproval = "updated" | "conflict" | "invalid";
 
 export class ArchiveUpdateUnavailableError extends Error {}
+
+class ArchiveUpdatePairError extends Error {}
 
 const DEFAULT_ARCHIVE_UPDATE_MODEL = "gpt-5.4-mini";
 
@@ -196,14 +198,18 @@ async function generateAddition(candidate: Candidate): Promise<string | null> {
         throw new ArchiveUpdateUnavailableError("OpenAI hat die Anfrage abgelehnt (HTTP 400). Prüfe, ob das Modell strukturierte Antworten unterstützt.");
       }
     }
-    throw new Error(`OpenAI: HTTP ${status}`);
+    throw new ArchiveUpdatePairError(`OpenAI hat die Prüfung abgelehnt (HTTP ${status}).`);
   }
   const data = await response.json() as ChatCompletion;
   const choice = data.choices?.[0];
   if (choice?.finish_reason !== "stop" || choice.message.refusal || !choice.message.content) {
-    throw new Error("OpenAI lieferte keine vollständige strukturierte Antwort.");
+    throw new ArchiveUpdatePairError("OpenAI lieferte keine vollständige strukturierte Antwort.");
   }
-  return parseArchiveAddition(choice.message.content, candidate.sourceBody);
+  try {
+    return parseArchiveAddition(choice.message.content, candidate.sourceBody);
+  } catch {
+    throw new ArchiveUpdatePairError("Die OpenAI-Antwort enthielt keine gültige, belegte Ergänzung.");
+  }
 }
 
 export async function previewArchiveUpdateStep(
@@ -217,6 +223,12 @@ export async function previewArchiveUpdateStep(
 
   const { entryId, sourceId } = candidate;
   const cursor = { entryId, sourceId };
+  const links = {
+    entryTitle: candidate.entryTitle,
+    entryHref: archiveHref(encodeURIComponent(candidate.slug)),
+    sourceLabel: `${candidate.missionTitle} · ${candidate.sourceTitle}`,
+    sourceHref: sourceHref(candidate),
+  };
   let addition: string | null;
   try {
     addition = await generate(candidate);
@@ -224,7 +236,12 @@ export async function previewArchiveUpdateStep(
     if (error instanceof ArchiveUpdateUnavailableError) throw error;
     console.error("Archiv-KI-Vorschau fehlgeschlagen", entryId, sourceId,
       error instanceof Error ? error.name : "Unbekannt");
-    return { result: "failed", cursor };
+    const message = error instanceof ArchiveUpdatePairError
+      ? error.message
+      : error instanceof Error && error.name === "TimeoutError"
+        ? "Die OpenAI-Anfrage hat zu lange gedauert."
+        : "Das Logbuch konnte für diesen Eintrag nicht ausgewertet werden.";
+    return { result: "failed", cursor, issue: { ...links, message } };
   }
   if (!addition) return { result: "unchanged", cursor };
 
@@ -233,10 +250,7 @@ export async function previewArchiveUpdateStep(
     cursor,
     proposal: {
       ...cursor,
-      entryTitle: candidate.entryTitle,
-      entryHref: archiveHref(encodeURIComponent(candidate.slug)),
-      sourceLabel: `${candidate.missionTitle} · ${candidate.sourceTitle}`,
-      sourceHref: sourceHref(candidate),
+      ...links,
       addition,
       token: signArchiveUpdate({
         ...cursor,
@@ -283,9 +297,10 @@ export async function approveArchiveUpdate(tokens: unknown, adminId: number): Pr
   const entry = candidates[0];
   // Die Reihenfolge entspricht der Vorschau. Ein Eintrag erhält eine Revision
   // für alle gemeinsam bestätigten Vorschläge.
-  const next = candidates.reduce((text, candidate) =>
-    appendArchiveAddition(text, bySource.get(candidate.sourceId)!.addition, sourceHref(candidate)),
-  entry.entrySource);
+  const next = appendArchiveAdditions(entry.entrySource, candidates.map((candidate) => ({
+    text: bySource.get(candidate.sourceId)!.addition,
+    href: sourceHref(candidate),
+  })));
   const html = await renderContentHtml(next);
 
   const applied = await sql.begin(async (tx) => {

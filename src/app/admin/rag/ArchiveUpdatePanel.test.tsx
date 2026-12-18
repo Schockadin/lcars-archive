@@ -49,18 +49,29 @@ describe("ArchiveUpdatePanel", () => {
     expect(approveArchiveUpdateAction).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("checkbox", { name: second.addition }));
+    expect(screen.getByText("1 von 2 ausgewählt")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "1 Ergänzung bestätigen und speichern" }));
-    await screen.findByText("1 Ergänzung gespeichert.");
+    await screen.findByText("1 Archiv-Eintrag ergänzt.");
     expect(approveArchiveUpdateAction).toHaveBeenCalledExactlyOnceWith(["first"]);
   });
 
-  it("keeps an interrupted preview reviewable and can discard it without saving", async () => {
+  it("collects pair and provider errors in a closed panel and keeps the preview reviewable", async () => {
     vi.mocked(previewArchiveUpdateAction)
       .mockResolvedValueOnce({ preview: { result: "proposal", cursor: first, proposal: first } })
+      .mockResolvedValueOnce({ preview: {
+        result: "failed",
+        cursor: second,
+        issue: { ...second, message: "Logbuch konnte nicht ausgewertet werden." },
+      } })
       .mockResolvedValueOnce({ error: "OpenAI hat das Nutzungslimit erreicht (HTTP 429)." });
     renderPanel();
-    expect(await screen.findByRole("alert")).toHaveTextContent("HTTP 429");
-    expect(screen.getByRole("status")).toHaveTextContent("Vorschau unterbrochen: 1 geprüft · 1 Vorschläge · 0 Fehler");
+    const summary = await screen.findByText("2 Fehler · Details");
+    expect(summary.closest("details")).not.toHaveAttribute("open");
+    expect(screen.getByText(/HTTP 429/)).not.toBeVisible();
+    fireEvent.click(summary);
+    expect(screen.getByText(/HTTP 429/)).toBeVisible();
+    expect(screen.getByText("Logbuch konnte nicht ausgewertet werden.")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Vorschau unterbrochen · 2 geprüft · 1 Vorschlag");
     fireEvent.click(screen.getByRole("button", { name: "Vorschau verwerfen" }));
     expect(screen.queryByText(first.addition)).not.toBeInTheDocument();
     expect(approveArchiveUpdateAction).not.toHaveBeenCalled();

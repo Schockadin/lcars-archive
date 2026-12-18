@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import PageMeta from "@/components/PageMeta";
 import { requireAdmin } from "@/lib/dal";
+import { hasArchiveUpdateConfig, listArchiveUpdateMissions } from "@/lib/archiveUpdates";
+import ArchiveUpdatePanel from "./ArchiveUpdatePanel";
 import EmbeddingsBackfillPanel from "./EmbeddingsBackfillPanel";
 import OpenAiUsagePanel from "./OpenAiUsagePanel";
 
@@ -19,6 +21,7 @@ export const maxDuration = 60;
 // Nicht-Staff fern, und diese Seite verschärft auf requireAdmin.
 export default async function AdminRagPage() {
   await requireAdmin();
+  const missions = await listArchiveUpdateMissions();
 
   return (
     <>
@@ -38,6 +41,11 @@ export default async function AdminRagPage() {
               OpenAI · Nutzung &amp; Guthaben
             </h2>
             <OpenAiUsagePanel />
+          </section>
+
+          <section className="flex flex-col gap-[12px]" id="archiv-ergaenzungen">
+            <h2 className="text-lcars-primary-ink">Archiv-Ergänzungen aus Missionslogs</h2>
+            <ArchiveUpdatePanel missions={missions} configured={hasArchiveUpdateConfig()} />
           </section>
         </div>
       </article>

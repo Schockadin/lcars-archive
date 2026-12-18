@@ -21,10 +21,15 @@ export function parseArchiveAddition(response: string, sourceBody: string): stri
   return addition;
 }
 
-export function appendArchiveAddition(source: string, addition: string, href: string): string {
+export function appendArchiveAdditions(source: string, additions: { text: string; href: string }[]): string {
+  if (!additions.length) return source;
   const marker = source.indexOf("<!-- private -->");
+  const publicSource = marker === -1 ? source : source.slice(0, marker);
   const suffix = marker === -1 ? "" : source.slice(marker);
-  return [(marker === -1 ? source : source.slice(0, marker)).trimEnd(), `${addition}\n\n(Quelle: [Missionschronik](${href}))`, suffix]
+  const items = additions.map(({ text, href }) =>
+    `- ${text.replace(/\s*\r?\n\s*/g, " ")} ([Quelle](${href}))`);
+  const section = `## Ergänzungen aus Missionslogs\n\n${items.join("\n")}`;
+  return [publicSource.trimEnd(), section, suffix]
     .filter(Boolean)
     .join("\n\n");
 }

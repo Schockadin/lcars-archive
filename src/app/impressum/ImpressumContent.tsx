@@ -54,6 +54,8 @@ export default function ImpressumContent() {
           veröffentlichten Missionslogbüchern vorschlagen lassen, in denen
           die Einträge verlinkt sind. Die Vorschau zeigt Text und Quelle. Nach der
           Prüfung entscheiden Admins, welche Ergänzungen gespeichert werden.
+          Die ausgewählten Ergänzungen werden je Eintrag als gemeinsamer
+          Abschnitt mit Quellenverweisen gespeichert.
           KI-Vorschläge lassen sich je Eintrag deaktivieren.
         </p>
         <p>

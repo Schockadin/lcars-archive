@@ -84,7 +84,7 @@ it("never proposes changes from drafts or deleted sources or for opted-out entri
   expect(generate).not.toHaveBeenCalled();
 });
 
-it("saves all confirmed sources of one entry in one revision and in preview order", async () => {
+it("saves confirmed proposals in one sourced section and one revision per entry", async () => {
   const { admin, entry, mission } = await fixtures();
   const source = "Die [Anlage](https://www.neo-archiv.de/archive/station?ansicht=alles#besuch) empfing Besuch. [Siehe auch](/archive/station).";
   await sql`INSERT INTO mission_logs (slug, mission_id, title, content, source_md)
@@ -98,7 +98,12 @@ it("saves all confirmed sources of one entry in one revision and in preview orde
 
   expect(await approveArchiveUpdate([second.proposal.token, first.proposal.token], admin)).toBe("updated");
   const [row] = await sql<{ source_md: string }[]>`SELECT source_md FROM archive_entries WHERE id = ${entry}`;
-  expect(row.source_md).toMatch(/Die Station wurde repariert\.[\s\S]*Die Station empfing Besuch\./);
+  expect(row.source_md).toBe([
+    "Alt",
+    "## Ergänzungen aus Missionslogs\n\n- Die Station wurde repariert. ([Quelle](/chronologie/mission/mission/log))\n"
+      + "- Die Station empfing Besuch. ([Quelle](/chronologie/mission/mission/besuch))",
+    "<!-- private -->Geheim",
+  ].join("\n\n"));
   expect(await sql`SELECT 1 FROM content_revisions WHERE content_type = 'archive' AND content_id = ${entry}`).toHaveLength(1);
   expect(await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`).toHaveLength(2);
 });
@@ -158,6 +163,22 @@ it("sends only public text to OpenAI and presents its verified structured additi
     aliase: ["Alpha-Station"],
     bisher: "Alt",
     quelle: { text: sourceBody },
+  });
+});
+
+it("returns the failed pair and a readable error without exposing the provider body", async () => {
+  const { admin, mission } = await fixtures();
+  vi.stubEnv("OPENAI_API_KEY", "test-token");
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+    error: { message: "provider payload" },
+  }, { status: 413 })));
+  expect(await previewArchiveUpdateStep([mission], null, admin)).toMatchObject({
+    result: "failed",
+    issue: {
+      entryTitle: "Raumstation Alpha",
+      sourceHref: "/chronologie/mission/mission/log",
+      message: "OpenAI hat die Prüfung abgelehnt (HTTP 413).",
+    },
   });
 });
 

@@ -147,6 +147,17 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.20",
+    title: "Gesammelte Archiv-Ergänzungen",
+    items: [
+      {
+        text: "Admins finden die Archiv-Ergänzungen unter RAG. Beim Bestätigen werden die ausgewählten Vorschläge je Eintrag als gemeinsamer Abschnitt mit Quellenlinks gespeichert.",
+        category: "spielleitung",
+        tutorial: "spielleitung-admins",
+      },
+    ],
+  },
+  {
     version: "2.19",
     title: "Archiv-Ergänzungen für verlinkte Einträge",
     items: [],
