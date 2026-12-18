@@ -364,16 +364,13 @@ export default function TutorialPage() {
           >
             <div className="lcars-text flex flex-col gap-[12px]">
               <p>
-                Datenbank-Einträge werden standardmäßig aus neuen veröffentlichten
-                Logbüchern und Ereignisblöcken der Missionschronik mit OpenAI
-                ergänzt, wenn Titel oder Alias in der Quelle vorkommen
-                und neue belegte Informationen erkannt werden. Die Ergänzung
-                verweist auf die Quelle und der bisherige Text bleibt erhalten.
-                Im Bearbeiten-Formular kannst du die KI-Aktualisierung pro Eintrag
-                deaktivieren; dies gilt auch für das Admin-Skript.
-                Entwürfe und private Abschnitte werden nicht verarbeitet.
-                Prüfe KI-Ergänzungen kritisch; ältere Fassungen lassen sich über
-                die Versionshistorie wiederherstellen.
+                Admins können mit OpenAI Ergänzungen aus veröffentlichten
+                Logbüchern und Ereignisblöcken der Missionschronik vorschlagen
+                lassen. Jeder Vorschlag nennt die Quelle und wird erst nach
+                Bestätigung gespeichert. Im Bearbeiten-Formular kannst du
+                KI-Vorschläge pro Eintrag deaktivieren. Entwürfe und private
+                Abschnitte werden nicht verarbeitet. Ältere Fassungen lassen
+                sich über die Versionshistorie wiederherstellen.
               </p>
               <p>
                 Unter <strong>„Profil → Meine Inhalte“</strong> (Menü oben,
@@ -1256,14 +1253,13 @@ export default function TutorialPage() {
             <div className="lcars-text flex flex-col gap-[12px]">
               <p>
                 Unter <Link href="/admin/scripts">Administration → Scripts</Link>
-                können Admins eine nachträgliche KI-Aktualisierung der Datenbank
-                starten. Wähle die zu berücksichtigenden Missionen aus und starte
-                den Lauf. Jede öffentliche Quellfassung wird pro Eintrag nur
-                einmal erfolgreich geprüft; deaktivierte Einträge bleiben
-                unverändert. Bei einem OpenAI-Zugriffsfehler oder einem Limit
-                bricht der Lauf mit einer Meldung ab. Nach Behebung kannst du
-                ihn neu starten. Schlägt nur eine einzelne Prüfung fehl, ist
-                dieses Paar nach 15 Minuten wieder prüfbar.
+                können Admins unter „Archiv-Ergänzungen aus Missionslogs“
+                Missionen auswählen und eine Vorschau erstellen. Prüfe für
+                jeden Eintrag den vorgeschlagenen Text und die verlinkte
+                Quelle. Wähle Ergänzungen ab, die du nicht übernehmen möchtest,
+                und bestätige die übrigen. Du kannst die Vorschau auch verwerfen.
+                Wenn sich Eintrag oder Quelle inzwischen geändert haben,
+                erstelle für die betroffenen Einträge eine neue Vorschau.
               </p>
               <p>
                 Zusätzlich zu allem oben Genannten hat die Spielleitung ein

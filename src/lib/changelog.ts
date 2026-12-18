@@ -147,6 +147,17 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.18",
+    title: "Vorschau für Archiv-Ergänzungen",
+    items: [
+      {
+        text: "Admins sehen vor dem Speichern, welche Datenbank-Einträge aus Missionslogs ergänzt würden, samt vorgeschlagenem Text und Quelle. Sie wählen aus, welche Ergänzungen übernommen werden.",
+        category: "spielleitung",
+        tutorial: "spielleitung-admins",
+      },
+    ],
+  },
+  {
     version: "2.17",
     title: "Fehlerkorrektur für die Datenbank-Aktualisierung",
     items: [],

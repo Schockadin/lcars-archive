@@ -42,12 +42,12 @@ export const archiveEntryHeadFields = [
   {
     kind: "select",
     name: "autoUpdate",
-    label: "KI-Aktualisierung aus Missionslogs",
+    label: "KI-Vorschläge aus Missionslogs",
     options: [
       { value: "enabled", label: "Aktiviert" },
       { value: "disabled", label: "Deaktiviert" },
     ],
-    hint: "Neue öffentliche Logbücher und Missionsereignisse können belegte Ergänzungen hinzufügen. Deaktivieren schließt auch das Admin-Skript aus.",
+    hint: "Admins können aus öffentlichen Logbüchern und Missionsereignissen Vorschläge erstellen. Änderungen werden erst nach Bestätigung gespeichert.",
     fullWidth: true,
   },
 ] as const satisfies readonly HeadField[];

@@ -2423,31 +2423,27 @@ Dieses Fan-Projekt steht in keiner Verbindung zu den Rechteinhabern.
 
 <p align="center"><em>„Live long and prosper.“ 🖖</em></p>
 
-### Automatische Archiv-Aktualisierung (v2.16)
+### Archiv-Ergänzungen mit Admin-Bestätigung
 
 Bei der Ersteinrichtung einmalig die idempotente Migration
 `scripts/migrate-archive-updates.sql` auf der Ziel-Datenbank anwenden.
-Die Umstellung auf OpenAI in v2.17 verwendet das Datenbankschema aus v2.16.
+Der Freigabeablauf verwendet das vorhandene Datenbankschema aus v2.16.
 Die Archiv-Aktualisierung verwendet den bestehenden `OPENAI_API_KEY` mit
 Zugriff auf Chat Completions. Standardmodell ist `gpt-5.4-mini`. Über
 `OPENAI_ARCHIVE_UPDATE_MODEL` lässt sich ein anderes Modell mit Structured
-Outputs einstellen. Der Scheduler benötigt zusätzlich `REVALIDATE_SECRET`.
-Die Netlify Scheduled Function prüft jede Minute höchstens ein noch nicht
-verarbeitetes Quellen-Ziel-Paar über den geschützten POST-Endpoint
-`/api/archive-updates`. Die erstmalige automatische Prüfung beginnt ab der
-Migration bzw. Aktivierung des Eintrags; für Altbestände dient **Administration
-→ Scripts → Datenbank aus Missionslogs aktualisieren** mit Missionsauswahl.
-Bei einer nicht auf Netlify betriebenen Installation kann ein eigener Scheduler
-den gleichen Endpoint mit `Authorization: Bearer <REVALIDATE_SECRET>` aufrufen.
+Outputs einstellen. Unter **Administration → Scripts → Archiv-Ergänzungen
+aus Missionslogs** wählen Admins die Missionen aus und starten die Vorschau.
+Sie zeigt den betroffenen Eintrag, den Ergänzungstext und die Quelle.
+Admins können einzelne Vorschläge abwählen oder die Vorschau verwerfen.
+Der frühere Zeitplan und der Endpoint `/api/archive-updates` sind entfallen.
 
 Nur veröffentlichte, nicht gelöschte Einträge und öffentliche Markdown-Texte
 aus Logbüchern sowie datierten Synopsis-Blöcken veröffentlichter Missionen
 werden geprüft. Titel und Aliase dienen der Vorauswahl; die KI entscheidet,
-ob ein konkreter neuer Fakt vorliegt. Keine Änderungen an Stammdaten:
-Ergänzungen werden mit Quellenlink vor dem optionalen privaten Abschnitt
-angehängt und in der Versionshistorie abgesichert. Ein Opt-out gilt für
-automatische und manuelle Läufe. Ein Fehler bei einem einzelnen Paar stellt
-dieses für 15 Minuten zurück. Bei OpenAI-Zugriffsfehlern, Limits oder einem
-Serverfehler endet der Lauf mit einer Fehlermeldung. Das Paar kann beim
-nächsten Lauf sofort erneut geprüft werden. Bereits erfolgreich geprüfte
-Quellfassungen werden beim Neustart übersprungen.
+ob ein konkreter neuer Fakt vorliegt. Deaktivierte Einträge werden bei der
+Vorschau übersprungen. Erst die Bestätigung hängt die ausgewählten Texte mit
+Quellenlink vor dem optionalen privaten Abschnitt an und legt eine Revision an.
+Vorschläge sind 24 Stunden gültig und an den Admin gebunden, der sie erstellt
+hat. Hat sich ein Eintrag oder eine Quelle geändert, ist eine neue Vorschau
+nötig. Die Prüfhistorie verhindert, dass dieselbe Quellfassung für denselben
+Eintrag erneut übernommen wird.

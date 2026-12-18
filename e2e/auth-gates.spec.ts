@@ -75,7 +75,7 @@ test("Kampagnen-Charakterbögen gibt es nur mit Anmeldung als PDF", async ({ req
   }
 });
 
-test("Archiv-Aktualisierung verlangt das Scheduler-Geheimnis", async ({ request }) => {
+test("der frühere Scheduler-Endpunkt für Archiv-Ergänzungen wurde entfernt", async ({ request }) => {
   const result = await request.post("/api/archive-updates");
-  expect(result.status()).toBe(401);
+  expect(result.status()).toBe(404);
 });
