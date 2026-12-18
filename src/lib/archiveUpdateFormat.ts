@@ -1,3 +1,5 @@
+import type { ArchiveUpdateCursor } from "./archiveUpdateTypes";
+
 export function parseArchiveAddition(response: string, sourceBody: string): string | null {
   const value: unknown = JSON.parse(response.trim());
   if (!value || typeof value !== "object" || !("addition" in value)) {
@@ -28,6 +30,15 @@ export function appendArchiveAddition(source: string, addition: string, href: st
 }
 
 export function validMissionSelection(value: unknown): value is number[] {
-  return Array.isArray(value) && value.length > 0 &&
-    value.every((id) => typeof id === "number" && Number.isSafeInteger(id) && id > 0 && id <= 2147483647);
+  return Array.isArray(value) && value.length > 0 && value.every(validId);
+}
+
+function validId(id: unknown): id is number {
+  return typeof id === "number" && Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
+}
+
+export function validArchiveUpdateCursor(value: unknown): value is ArchiveUpdateCursor {
+  if (!value || typeof value !== "object") return false;
+  const { entryId, sourceId, sourceType } = value as Partial<ArchiveUpdateCursor>;
+  return validId(entryId) && validId(sourceId) && (sourceType === "log" || sourceType === "synopsis");
 }

@@ -506,19 +506,18 @@ export default function DSGVOContent({ year }: { year: number }) {
 
         <h2>4. KI-gestützter Datenbank-Assistent und Archiv-Aktualisierung</h2>
         <p>
-          Die automatische und durch Admins manuell angestoßene Aktualisierung
-          bestehender Datenbank-Einträge nutzt die OpenAI-API (OpenAI, L.L.C.,
-          San Francisco, USA).
+          Admins können über die OpenAI-API (OpenAI, L.L.C., San Francisco, USA)
+          Vorschläge zur Ergänzung bestehender Datenbank-Einträge erstellen.
           Zu diesem Zweck werden der veröffentlichte Text, Titel, Kategorie und
           Aliase der betroffenen Einträge sowie passende öffentliche
           Logbuch- bzw. Missionsereignistexte mit Titeln und Ingame-Daten an
           OpenAI übermittelt. Entwürfe, gelöschte
           Inhalte und als privat markierte Markdown-Abschnitte werden nicht
           übermittelt. Die Aktualisierung kann je Eintrag im Bearbeiten-Formular
-          deaktiviert werden; dies schließt manuell angestoßene KI-Läufe ein.
-          Die Ergänzung wird mit Quellenverweis gespeichert. Ein Prüfvermerk
+          deaktiviert werden. Erst nach Bestätigung durch einen Admin speichert
+          die Anwendung die Ergänzung mit Quellenverweis. Ein Prüfvermerk
           (Eintrags- und Quell-ID sowie Fingerabdruck der öffentlichen Quelle)
-          verhindert wiederholte Verarbeitung derselben Quellfassung.
+          verhindert die erneute Übernahme derselben Quellfassung.
         </p>
         <p>
           Angemeldete Nutzer:innen können über den Datenbank-Assistenten (

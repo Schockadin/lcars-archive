@@ -69,7 +69,7 @@ export default async function AdminScriptsPage() {
 
           {can("admin.access") && (
             <section className="flex flex-col gap-[12px]">
-              <h2 className="text-lcars-primary-ink">Datenbank aus Missionslogs aktualisieren</h2>
+              <h2 className="text-lcars-primary-ink">Archiv-Ergänzungen aus Missionslogs</h2>
               <ArchiveUpdatePanel missions={missions} configured={hasArchiveUpdateConfig()} />
             </section>
           )}

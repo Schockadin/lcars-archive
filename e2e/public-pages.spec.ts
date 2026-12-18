@@ -19,11 +19,11 @@ const PAGES = [
   { path: "/offline", heading: "Offline" },
 ];
 
-test("Impressum und Datenschutz nennen OpenAI für die Archiv-Aktualisierung", async ({ page }) => {
+test("Impressum und Datenschutz beschreiben die Admin-Bestätigung", async ({ page }) => {
   await page.goto("/impressum");
-  await expect(page.getByText("Datenbank-Einträge können mit OpenAI automatisch", { exact: false })).toBeVisible();
+  await expect(page.getByText("Nach der Prüfung entscheiden Admins", { exact: false })).toBeVisible();
   await page.goto("/datenschutz");
-  await expect(page.getByText("bestehender Datenbank-Einträge nutzt die OpenAI-API", { exact: false })).toBeVisible();
+  await expect(page.getByText("Erst nach Bestätigung durch einen Admin", { exact: false })).toBeVisible();
 });
 
 for (const { path, heading } of PAGES) {
@@ -97,7 +97,7 @@ test("/tutorial#<abschnitt> klappt den Ziel-Abschnitt automatisch auf", async ({
     .first();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#eigene-inhalte")).toContainText(
-    "Missionschronik mit OpenAI ergänzt",
+    "wird erst nach Bestätigung gespeichert",
   );
 });
 

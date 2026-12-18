@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import sql from "@/lib/db";
-import { runArchiveUpdateStep } from "@/lib/archiveUpdates";
+import { approveArchiveUpdate, previewArchiveUpdateStep } from "@/lib/archiveUpdates";
+import type { ArchiveUpdatePreview } from "@/lib/archiveUpdateTypes";
+import { insertUser } from "./helpers";
 
 vi.mock("@/lib/revalidate", () => ({ revalidateArchiveEntry: vi.fn() }));
 vi.mock("@/lib/realtimeServer", () => ({ publishContentChanged: vi.fn() }));
@@ -12,6 +14,7 @@ afterEach(() => {
 });
 
 async function fixtures() {
+  const admin = await insertUser({ role: "admin" });
   const [entry] = await sql<{ id: number }[]>`
     INSERT INTO archive_entries (slug, title, category, content, source_md, metadata)
     VALUES ('station', 'Raumstation Alpha', 'location', 'Alt', 'Alt<!-- private -->Geheim',
@@ -24,71 +27,97 @@ async function fixtures() {
     INSERT INTO mission_logs (slug, mission_id, title, content, source_md)
     VALUES ('log', ${mission.id}, 'Log', '', 'Die Alpha-Station wurde repariert.<!-- private -->Vertraulich') RETURNING id
   `;
-  return { entry: entry.id, mission: mission.id, log: log.id };
+  return { admin: admin.id, entry: entry.id, mission: mission.id, log: log.id };
 }
 
-it("uses the selected mission, preserves history and processes a source version once", async () => {
-  const { entry, mission } = await fixtures();
+function requireProposal(preview: ArchiveUpdatePreview) {
+  if (preview.result !== "proposal") throw new Error(`expected proposal, got ${preview.result}`);
+  return preview;
+}
+
+it("leaves the archive and check history untouched until an admin approves the exact proposal", async () => {
+  const { admin, entry, mission } = await fixtures();
   const generate = vi.fn(async () => "Die Station wurde repariert.");
-  expect(await runArchiveUpdateStep([mission + 1], null, generate)).toBe("done");
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("updated");
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("done");
-  expect(generate).toHaveBeenCalledTimes(1);
+  expect(await previewArchiveUpdateStep([mission + 1], null, admin, generate)).toEqual({ result: "done" });
+  const { cursor, proposal } = requireProposal(await previewArchiveUpdateStep([mission], null, admin, generate));
+  expect(proposal).toMatchObject({
+    entryTitle: "Raumstation Alpha", entryHref: "/archive/station",
+    sourceLabel: "Mission · Log", sourceHref: "/chronologie/mission/mission/log",
+    addition: "Die Station wurde repariert.",
+  });
+  const [before] = await sql<{ source_md: string }[]>`SELECT source_md FROM archive_entries WHERE id = ${entry}`;
+  expect(before.source_md).toBe("Alt<!-- private -->Geheim");
+  expect(await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`).toHaveLength(0);
+  expect(await sql`SELECT 1 FROM content_revisions WHERE content_type = 'archive' AND content_id = ${entry}`).toHaveLength(0);
+  expect(await previewArchiveUpdateStep([mission], cursor, admin, generate)).toEqual({ result: "done" });
+  expect(generate).toHaveBeenCalledOnce();
+
+  const [payload, signature] = proposal.token.split(".");
+  expect(await approveArchiveUpdate([`${payload}.${signature.slice(0, -1)}!`], admin)).toBe("invalid");
+  expect(await approveArchiveUpdate([proposal.token], admin + 1)).toBe("invalid");
+  expect(await approveArchiveUpdate([proposal.token], admin)).toBe("updated");
+  expect(await approveArchiveUpdate([proposal.token], admin)).toBe("conflict");
+  expect(await previewArchiveUpdateStep([mission], null, admin, generate)).toEqual({ result: "done" });
   const [row] = await sql<{ source_md: string; content: string }[]>`SELECT source_md, content FROM archive_entries WHERE id = ${entry}`;
   expect(row.source_md).toContain("Die Station wurde repariert.");
   expect(row.source_md).toContain("<!-- private -->Geheim");
   expect(row.content).not.toContain("Geheim");
-  const [revision] = await sql<{ source_md: string }[]>`SELECT source_md FROM content_revisions WHERE content_type = 'archive' AND content_id = ${entry} ORDER BY id DESC LIMIT 1`;
-  expect(revision.source_md).toBe("Alt<!-- private -->Geheim");
+  const revisions = await sql<{ source_md: string; editor_id: number }[]>`
+    SELECT source_md, editor_id FROM content_revisions WHERE content_type = 'archive' AND content_id = ${entry}
+  `;
+  expect(revisions).toEqual([{ source_md: before.source_md, editor_id: admin }]);
 });
 
-it("never processes drafts, deleted sources or opted-out entries", async () => {
-  const { entry, mission, log } = await fixtures();
+it("never proposes changes from drafts or deleted sources or for opted-out entries", async () => {
+  const { admin, entry, mission, log } = await fixtures();
   const generate = vi.fn(async () => null);
   await sql`UPDATE mission_logs SET is_draft = true WHERE id = ${log}`;
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("done");
+  expect(await previewArchiveUpdateStep([mission], null, admin, generate)).toEqual({ result: "done" });
   await sql`UPDATE mission_logs SET is_draft = false, deleted_at = NOW() WHERE id = ${log}`;
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("done");
+  expect(await previewArchiveUpdateStep([mission], null, admin, generate)).toEqual({ result: "done" });
   await sql`UPDATE mission_logs SET deleted_at = NULL WHERE id = ${log}`;
   await sql`UPDATE archive_entries SET archive_auto_update_since = NULL WHERE id = ${entry}`;
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("done");
+  expect(await previewArchiveUpdateStep([mission], null, admin, generate)).toEqual({ result: "done" });
   expect(generate).not.toHaveBeenCalled();
 });
 
-it("takes new synopsis blocks automatically, but leaves historical sources to the manual run", async () => {
-  const { entry, mission, log } = await fixtures();
-  await sql`UPDATE mission_logs SET updated_at = NOW() - INTERVAL '1 year' WHERE id = ${log}`;
-  await sql`UPDATE archive_entries SET archive_auto_update_since = NOW() WHERE id = ${entry}`;
+it("saves all confirmed sources of one entry in one revision and in preview order", async () => {
+  const { admin, entry, mission } = await fixtures();
   await sql`INSERT INTO mission_synopsis_blocks (mission_id, ingame_date, body_md)
     VALUES (${mission}, '2241-07-11', 'Die Raumstation Alpha empfing Besuch.')`;
-  const generate = vi.fn(async () => null);
-  expect(await runArchiveUpdateStep(null, null, generate)).toBe("unchanged");
-  expect(await runArchiveUpdateStep(null, null, generate)).toBe("done");
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("unchanged");
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("done");
-  expect(generate).toHaveBeenCalledTimes(2);
+  const generate = vi.fn(async ({ sourceType }: { sourceType: string }) =>
+    sourceType === "log" ? "Die Station wurde repariert." : "Die Station empfing Besuch.");
+  const first = requireProposal(await previewArchiveUpdateStep([mission], null, admin, generate));
+  const second = requireProposal(await previewArchiveUpdateStep([mission], first.cursor, admin, generate));
+  expect(second.proposal.sourceHref).toContain("#mission-synopsis-");
+
+  expect(await approveArchiveUpdate([second.proposal.token, first.proposal.token], admin)).toBe("updated");
+  const [row] = await sql<{ source_md: string }[]>`SELECT source_md FROM archive_entries WHERE id = ${entry}`;
+  expect(row.source_md).toMatch(/Die Station wurde repariert\.[\s\S]*Die Station empfing Besuch\./);
+  expect(await sql`SELECT 1 FROM content_revisions WHERE content_type = 'archive' AND content_id = ${entry}`).toHaveLength(1);
+  expect(await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`).toHaveLength(2);
 });
 
-it("checks opt-out again after the model returns", async () => {
-  const { entry, mission } = await fixtures();
-  expect(await runArchiveUpdateStep([mission], null, async () => {
-    await sql`UPDATE archive_entries SET archive_auto_update_since = NULL WHERE id = ${entry}`;
-    return "Nicht speichern.";
-  })).toBe("conflict");
-  const [row] = await sql<{ source_md: string }[]>`SELECT source_md FROM archive_entries WHERE id = ${entry}`;
-  expect(row.source_md).toBe("Alt<!-- private -->Geheim");
+it.each(["opt-out", "source edit", "entry edit"])("rejects a stale proposal after %s", async (change) => {
+  const { admin, entry, mission, log } = await fixtures();
+  const { proposal } = requireProposal(await previewArchiveUpdateStep([mission], null, admin, async () => "Nicht speichern."));
+  if (change === "opt-out") await sql`UPDATE archive_entries SET archive_auto_update_since = NULL WHERE id = ${entry}`;
+  if (change === "source edit") await sql`UPDATE mission_logs SET source_md = 'Die Alpha-Station wurde erweitert.' WHERE id = ${log}`;
+  if (change === "entry edit") await sql`UPDATE archive_entries SET source_md = 'Neuer Text' WHERE id = ${entry}`;
+  expect(await approveArchiveUpdate([proposal.token], admin)).toBe("conflict");
+  expect(await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`).toHaveLength(0);
 });
 
 it("does not match names hidden in private source text", async () => {
-  const { mission, log } = await fixtures();
+  const { admin, mission, log } = await fixtures();
   await sql`UPDATE mission_logs SET source_md = 'Unrelated<!-- private -->Alpha-Station' WHERE id = ${log}`;
   const generate = vi.fn(async () => null);
-  expect(await runArchiveUpdateStep([mission], null, generate)).toBe("done");
+  expect(await previewArchiveUpdateStep([mission], null, admin, generate)).toEqual({ result: "done" });
   expect(generate).not.toHaveBeenCalled();
 });
 
-it("sends only public text to OpenAI and saves a verified structured addition", async () => {
-  const { entry, mission } = await fixtures();
+it("sends only public text to OpenAI and presents its verified structured addition", async () => {
+  const { admin, mission } = await fixtures();
   vi.stubEnv("OPENAI_API_KEY", "test-token");
   vi.stubEnv("OPENAI_ARCHIVE_UPDATE_MODEL", "");
   const fetchMock = vi.fn<typeof fetch>(async () => Response.json({
@@ -101,7 +130,8 @@ it("sends only public text to OpenAI and saves a verified structured addition", 
     }],
   }));
   vi.stubGlobal("fetch", fetchMock);
-  expect(await runArchiveUpdateStep([mission], null)).toBe("updated");
+  const { proposal } = requireProposal(await previewArchiveUpdateStep([mission], null, admin));
+  expect(proposal.addition).toBe("Die Station wurde repariert.");
   expect(fetchMock).toHaveBeenCalledOnce();
   const [[url, init]] = fetchMock.mock.calls;
   expect(url).toBe("https://api.openai.com/v1/chat/completions");
@@ -119,12 +149,10 @@ it("sends only public text to OpenAI and saves a verified structured addition", 
     bisher: "Alt",
     quelle: { text: "Die Alpha-Station wurde repariert." },
   });
-  const [row] = await sql<{ source_md: string }[]>`SELECT source_md FROM archive_entries WHERE id = ${entry}`;
-  expect(row.source_md).toContain("Die Station wurde repariert.");
 });
 
 it.each([401, 403, 404, 429, 503])("keeps the pair retryable after OpenAI HTTP %s", async (status) => {
-  const { entry, mission } = await fixtures();
+  const { admin, entry, mission } = await fixtures();
   vi.stubEnv("OPENAI_API_KEY", "test-token");
   const fetchMock = vi.fn()
     .mockResolvedValueOnce(Response.json({ error: { message: "provider details" } }, { status }))
@@ -132,9 +160,11 @@ it.each([401, 403, 404, 429, 503])("keeps the pair retryable after OpenAI HTTP %
       choices: [{ finish_reason: "stop", message: { content: '{"addition":null,"evidence":null}' } }],
     }));
   vi.stubGlobal("fetch", fetchMock);
-  await expect(runArchiveUpdateStep([mission], null)).rejects.toThrow(`HTTP ${status}`);
-  const checks = await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`;
-  expect(checks).toHaveLength(0);
-  expect(await runArchiveUpdateStep([mission], null)).toBe("unchanged");
-  expect(await runArchiveUpdateStep([mission], null)).toBe("done");
+  await expect(previewArchiveUpdateStep([mission], null, admin)).rejects.toThrow(`HTTP ${status}`);
+  expect(await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`).toHaveLength(0);
+  const noAddition = await previewArchiveUpdateStep([mission], null, admin);
+  expect(noAddition.result).toBe("unchanged");
+  if (noAddition.result === "unchanged") {
+    expect(await previewArchiveUpdateStep([mission], noAddition.cursor, admin)).toEqual({ result: "done" });
+  }
 });

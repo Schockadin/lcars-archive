@@ -50,10 +50,11 @@ export default function ImpressumContent() {
 
         <h2>Funktionen der Plattform</h2>
         <p>
-          Datenbank-Einträge können mit OpenAI automatisch aus veröffentlichten
-          Missionslogbüchern und Missionsereignissen ergänzt werden. Die
-          Ergänzungen sind mit der Quelle versehen und können Fehler enthalten.
-          Eine automatische Aktualisierung lässt sich je Eintrag deaktivieren.
+          Admins können mit OpenAI Ergänzungen zu Datenbank-Einträgen aus
+          veröffentlichten Missionslogbüchern und Missionsereignissen
+          vorschlagen lassen. Die Vorschau zeigt Text und Quelle. Nach der
+          Prüfung entscheiden Admins, welche Ergänzungen gespeichert werden.
+          KI-Vorschläge lassen sich je Eintrag deaktivieren.
         </p>
         <p>
           Angemeldete Personen können auf der Startseite Rückmeldungen zu
