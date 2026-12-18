@@ -97,8 +97,8 @@ export default function ArchiveUpdatePanel({ missions, configured }: {
   return (
     <div className="flex flex-col gap-[12px]">
       <p className="text-lcars-ink-dim text-[13px]">
-        Prüft die öffentlichen Logbücher und Missionsereignisse der ausgewählten Missionen
-        auf neue Informationen für bestehende Datenbank-Einträge. Die Vorschau
+        Prüft die öffentlichen Logbücher der ausgewählten Missionen auf neue
+        Informationen zu darin verlinkten Datenbank-Einträgen. Die Vorschau
         zeigt Eintrag, Quelle und den vorgeschlagenen Text. Änderungen werden
         erst nach deiner Bestätigung gespeichert.
       </p>

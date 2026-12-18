@@ -14,7 +14,7 @@ type SignedAddition = ProposedAddition & { adminId: number; expiresAt: number };
 function sign(payload: string): Buffer {
   const secret = process.env.SESSION_SECRET;
   if (!secret) throw new Error("SESSION_SECRET ist nicht gesetzt");
-  return createHmac("sha256", secret).update("archive-update:v1:").update(payload).digest();
+  return createHmac("sha256", secret).update("archive-update:v2:").update(payload).digest();
 }
 
 export function signArchiveUpdate(proposal: ProposedAddition, adminId: number): string {

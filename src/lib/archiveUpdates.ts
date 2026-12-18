@@ -5,7 +5,7 @@ import type { ISql } from "postgres";
 import type { ChatCompletion, ChatCompletionCreateParamsNonStreaming } from "openai/resources/chat/completions";
 import { renderContentHtml } from "@/lib/autolink";
 import { splitPrivate } from "@/lib/publicContent";
-import { archiveHref, missionHref, missionLogHref } from "@/lib/contentRoutes";
+import { archiveHref, missionLogHref } from "@/lib/contentRoutes";
 import { REVISION_KEEP } from "@/lib/contentRevisionTypes";
 import { syncEmbeddings } from "@/lib/embeddingSync";
 import { revalidateArchiveEntry } from "@/lib/revalidate";
@@ -28,7 +28,7 @@ type Candidate = ArchiveUpdateCursor & {
   missionId: number;
   missionTitle: string;
   missionSlug: string;
-  logSlug: string | null;
+  logSlug: string;
 };
 
 export type ArchiveUpdateApproval = "updated" | "conflict" | "invalid";
@@ -50,32 +50,40 @@ export async function listArchiveUpdateMissions(): Promise<{ id: number; title: 
 
 type CandidateSelection = { missionIds: number[] } & (
   | { after: ArchiveUpdateCursor | null }
-  | { entryId: number; logIds: number[]; synopsisIds: number[] }
+  | { entryId: number; logIds: number[] }
 );
+
+// Das gespeicherte öffentliche HTML enthält aufgelöste Wikilinks und
+// Markdown-Links. Überspringe andere Attributwerte, etwa data-preview.
+const LOG_ANCHOR_HREF = String.raw`<a(?=[[:space:]])(?:[^<>"']|"[^"]*"|'[^']*')*?[[:space:]]href[[:space:]]*=[[:space:]]*(?:"([^"]+)"|'([^']+)')`;
+
+function archiveDestinationPattern(): string {
+  const origins = new Set(["https://neo-archiv.de", "https://www.neo-archiv.de"]);
+  for (const value of [...(process.env.SITE_URL ?? "").split(","), process.env.URL ?? ""]) {
+    if (URL.canParse(value)) {
+      const { protocol, origin } = new URL(value);
+      if (protocol === "http:" || protocol === "https:") origins.add(origin);
+    }
+  }
+  const alternatives = [...origins].map((origin) => origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return `^(?:${alternatives})?${archiveHref("([a-z0-9-]+)")}/?(?:[?#].*)?$`;
+}
 
 // In der Vorschau wandert der Cursor durch die Quell-Ziel-Paare. Beim
 // Bestätigen laden wir die ausgewählten Quellen eines Eintrags gemeinsam.
 function findCandidates(client: ISql, selection: CandidateSelection) {
   const filter = "after" in selection
-    ? selection.after && client`AND (s.kind, s.id, a.id) >
-        (${selection.after.sourceType}, ${selection.after.sourceId}, ${selection.after.entryId})`
-    : client`AND a.id = ${selection.entryId}
-        AND ((s.kind = 'log' AND s.id = ANY(${client.array(selection.logIds, 23)}))
-          OR (s.kind = 'synopsis' AND s.id = ANY(${client.array(selection.synopsisIds, 23)})))`;
+    ? selection.after && client`AND (s.id, a.id) > (${selection.after.sourceId}, ${selection.after.entryId})`
+    : client`AND a.id = ${selection.entryId} AND s.id = ANY(${client.array(selection.logIds, 23)})`;
   return client<Candidate[]>`
     WITH sources AS (
-      SELECT 'log' AS kind, l.id, m.id AS mission_id, m.title AS mission_title,
+      SELECT l.id, m.id AS mission_id, m.title AS mission_title,
              m.slug AS mission_slug, l.slug AS log_slug, l.title, l.log_date::text AS date,
-             split_part(l.source_md, '<!-- private -->', 1) AS body
+             split_part(l.source_md, '<!-- private -->', 1) AS body,
+             split_part(l.content, '<!-- private -->', 1) AS html
       FROM mission_logs l JOIN missions m ON m.id = l.mission_id
       WHERE NOT l.is_draft AND l.deleted_at IS NULL AND NOT m.is_draft AND m.deleted_at IS NULL
         AND l.source_md IS NOT NULL
-        AND m.id = ANY(${client.array(selection.missionIds, 23)})
-      UNION ALL
-      SELECT 'synopsis', b.id, m.id, m.title, m.slug, NULL, 'Missionsereignis',
-             b.ingame_date::text, split_part(b.body_md, '<!-- private -->', 1)
-      FROM mission_synopsis_blocks b JOIN missions m ON m.id = b.mission_id
-      WHERE NOT m.is_draft AND m.deleted_at IS NULL
         AND m.id = ANY(${client.array(selection.missionIds, 23)})
     ), fingerprints AS (
       SELECT *, md5(jsonb_build_array(title, date, body, mission_id, mission_title, mission_slug, log_slug)::text) AS hash
@@ -85,27 +93,23 @@ function findCandidates(client: ISql, selection: CandidateSelection) {
            CASE WHEN jsonb_typeof(a.metadata->'aliases') = 'array'
              THEN a.metadata->'aliases' ELSE '[]'::jsonb END AS "entryAliases",
            a.source_md AS "entrySource", a.updated_at::text AS "entryVersion",
-           s.kind AS "sourceType", s.id AS "sourceId", s.hash AS "sourceHash",
+           s.id AS "sourceId", s.hash AS "sourceHash",
            s.title AS "sourceTitle", s.body AS "sourceBody", s.date AS "sourceDate",
            s.mission_id AS "missionId", s.mission_title AS "missionTitle",
            s.mission_slug AS "missionSlug", s.log_slug AS "logSlug"
-    FROM archive_entries a CROSS JOIN fingerprints s
+    FROM fingerprints s
+    CROSS JOIN LATERAL (
+      SELECT DISTINCT substring(COALESCE(link.href[1], link.href[2]) FROM ${archiveDestinationPattern()}) AS slug
+      FROM regexp_matches(s.html, ${LOG_ANCHOR_HREF}, 'gi') AS link(href)
+    ) targets
+    JOIN archive_entries a ON a.slug = targets.slug
     LEFT JOIN archive_update_checks c ON c.archive_entry_id = a.id
-      AND c.source_type = s.kind AND c.source_id = s.id AND c.source_hash = s.hash AND c.processed
+      AND c.source_type = 'log' AND c.source_id = s.id AND c.source_hash = s.hash AND c.processed
     WHERE a.category <> 'dialogue' AND NOT a.is_draft AND a.deleted_at IS NULL
       AND a.archive_auto_update_since IS NOT NULL AND a.source_md IS NOT NULL
       AND c.archive_entry_id IS NULL
-      AND EXISTS (
-        SELECT 1 FROM (
-          SELECT a.title AS name
-          UNION ALL
-          SELECT jsonb_array_elements_text(CASE WHEN jsonb_typeof(a.metadata->'aliases') = 'array'
-            THEN a.metadata->'aliases' ELSE '[]'::jsonb END)
-        ) names
-        WHERE btrim(name) <> '' AND strpos(lower(s.title || ' ' || s.body), lower(btrim(name))) > 0
-      )
       ${filter ?? client``}
-    ORDER BY s.kind, s.id, a.id
+    ORDER BY s.id, a.id
     ${"after" in selection ? client`LIMIT 1` : client``}
   `;
 }
@@ -118,10 +122,7 @@ function entryFingerprint(candidate: Candidate): string {
 }
 
 function sourceHref(candidate: Candidate): string {
-  const missionSlug = encodeURIComponent(candidate.missionSlug);
-  return candidate.logSlug
-    ? missionLogHref(missionSlug, encodeURIComponent(candidate.logSlug))
-    : `${missionHref(missionSlug)}#mission-synopsis-${candidate.sourceId}`;
+  return missionLogHref(encodeURIComponent(candidate.missionSlug), encodeURIComponent(candidate.logSlug));
 }
 
 async function generateAddition(candidate: Candidate): Promise<string | null> {
@@ -214,14 +215,14 @@ export async function previewArchiveUpdateStep(
   const [candidate] = await findCandidates(sql, { missionIds, after });
   if (!candidate) return { result: "done" };
 
-  const { entryId, sourceType, sourceId } = candidate;
-  const cursor = { entryId, sourceType, sourceId };
+  const { entryId, sourceId } = candidate;
+  const cursor = { entryId, sourceId };
   let addition: string | null;
   try {
     addition = await generate(candidate);
   } catch (error) {
     if (error instanceof ArchiveUpdateUnavailableError) throw error;
-    console.error("Archiv-KI-Vorschau fehlgeschlagen", entryId, sourceType, sourceId,
+    console.error("Archiv-KI-Vorschau fehlgeschlagen", entryId, sourceId,
       error instanceof Error ? error.name : "Unbekannt");
     return { result: "failed", cursor };
   }
@@ -248,10 +249,6 @@ export async function previewArchiveUpdateStep(
   };
 }
 
-function sourceKey(source: ArchiveUpdateCursor): string {
-  return `${source.sourceType}:${source.sourceId}`;
-}
-
 export async function approveArchiveUpdate(tokens: unknown, adminId: number): Promise<ArchiveUpdateApproval> {
   if (!Array.isArray(tokens) || tokens.length === 0) return "invalid";
   const proposals: ProposedAddition[] = [];
@@ -262,7 +259,7 @@ export async function approveArchiveUpdate(tokens: unknown, adminId: number): Pr
   }
 
   const { entryId, entryVersion } = proposals[0];
-  const bySource = new Map(proposals.map((proposal) => [sourceKey(proposal), proposal]));
+  const bySource = new Map(proposals.map((proposal) => [proposal.sourceId, proposal]));
   if (bySource.size !== proposals.length || proposals.some((proposal) => proposal.entryId !== entryId)) {
     return "invalid";
   }
@@ -271,13 +268,12 @@ export async function approveArchiveUpdate(tokens: unknown, adminId: number): Pr
   const selection = {
     entryId,
     missionIds: [...new Set(proposals.map((proposal) => proposal.missionId))],
-    logIds: proposals.filter((proposal) => proposal.sourceType === "log").map((proposal) => proposal.sourceId),
-    synopsisIds: proposals.filter((proposal) => proposal.sourceType === "synopsis").map((proposal) => proposal.sourceId),
+    logIds: [...bySource.keys()],
   };
 
   function matchesPreview(candidates: Candidate[]): boolean {
     return candidates.length === proposals.length && candidates.every((candidate) =>
-      bySource.get(sourceKey(candidate))?.sourceHash === candidate.sourceHash &&
+      bySource.get(candidate.sourceId)?.sourceHash === candidate.sourceHash &&
       entryFingerprint(candidate) === entryVersion
     );
   }
@@ -288,14 +284,13 @@ export async function approveArchiveUpdate(tokens: unknown, adminId: number): Pr
   // Die Reihenfolge entspricht der Vorschau. Ein Eintrag erhält eine Revision
   // für alle gemeinsam bestätigten Vorschläge.
   const next = candidates.reduce((text, candidate) =>
-    appendArchiveAddition(text, bySource.get(sourceKey(candidate))!.addition, sourceHref(candidate)),
+    appendArchiveAddition(text, bySource.get(candidate.sourceId)!.addition, sourceHref(candidate)),
   entry.entrySource);
   const html = await renderContentHtml(next);
 
   const applied = await sql.begin(async (tx) => {
     await tx`SELECT id FROM missions WHERE id = ANY(${tx.array(selection.missionIds, 23)}) ORDER BY id FOR SHARE`;
     await tx`SELECT id FROM mission_logs WHERE id = ANY(${tx.array(selection.logIds, 23)}) ORDER BY id FOR SHARE`;
-    await tx`SELECT id FROM mission_synopsis_blocks WHERE id = ANY(${tx.array(selection.synopsisIds, 23)}) ORDER BY id FOR SHARE`;
     await tx`SELECT id FROM archive_entries WHERE id = ${entryId} FOR UPDATE`;
     if (!matchesPreview(await findCandidates(tx, selection))) return false;
 
@@ -310,9 +305,9 @@ export async function approveArchiveUpdate(tokens: unknown, adminId: number): Pr
     `;
     await tx`UPDATE archive_entries SET source_md = ${next}, content = ${html}, updated_at = NOW()
       WHERE id = ${entryId}`;
-    const checks = proposals.map(({ sourceType, sourceId, sourceHash }) => ({
+    const checks = proposals.map(({ sourceId, sourceHash }) => ({
       archive_entry_id: entryId,
-      source_type: sourceType,
+      source_type: "log",
       source_id: sourceId,
       source_hash: sourceHash,
       processed: true,

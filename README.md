@@ -2437,10 +2437,11 @@ Sie zeigt den betroffenen Eintrag, den Ergänzungstext und die Quelle.
 Admins können einzelne Vorschläge abwählen oder die Vorschau verwerfen.
 Der frühere Zeitplan und der Endpoint `/api/archive-updates` sind entfallen.
 
-Nur veröffentlichte, nicht gelöschte Einträge und öffentliche Markdown-Texte
-aus Logbüchern sowie datierten Synopsis-Blöcken veröffentlichter Missionen
-werden geprüft. Titel und Aliase dienen der Vorauswahl; die KI entscheidet,
-ob ein konkreter neuer Fakt vorliegt. Deaktivierte Einträge werden bei der
+Geprüft werden veröffentlichte, nicht gelöschte Datenbank-Einträge, die im
+öffentlichen Text eines ausgewählten Missionslogbuchs verlinkt sind. Das
+schließt aufgelöste Wikilinks und Markdown-Links zum Archiv ein. Die KI
+entscheidet, ob das Logbuch einen konkreten neuen Fakt zum verlinkten
+Eintrag enthält. Deaktivierte Einträge werden bei der
 Vorschau übersprungen. Erst die Bestätigung hängt die ausgewählten Texte mit
 Quellenlink vor dem optionalen privaten Abschnitt an und legt eine Revision an.
 Vorschläge sind 24 Stunden gültig und an den Admin gebunden, der sie erstellt

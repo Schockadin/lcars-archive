@@ -147,6 +147,11 @@ export function sortChangelogItemsByCategory(
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.19",
+    title: "Archiv-Ergänzungen für verlinkte Einträge",
+    items: [],
+  },
+  {
     version: "2.18",
     title: "Vorschau für Archiv-Ergänzungen",
     items: [

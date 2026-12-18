@@ -39,6 +39,6 @@ function validId(id: unknown): id is number {
 
 export function validArchiveUpdateCursor(value: unknown): value is ArchiveUpdateCursor {
   if (!value || typeof value !== "object") return false;
-  const { entryId, sourceId, sourceType } = value as Partial<ArchiveUpdateCursor>;
-  return validId(entryId) && validId(sourceId) && (sourceType === "log" || sourceType === "synopsis");
+  const { entryId, sourceId } = value as Partial<ArchiveUpdateCursor>;
+  return validId(entryId) && validId(sourceId);
 }

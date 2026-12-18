@@ -509,8 +509,8 @@ export default function DSGVOContent({ year }: { year: number }) {
           Admins können über die OpenAI-API (OpenAI, L.L.C., San Francisco, USA)
           Vorschläge zur Ergänzung bestehender Datenbank-Einträge erstellen.
           Zu diesem Zweck werden der veröffentlichte Text, Titel, Kategorie und
-          Aliase der betroffenen Einträge sowie passende öffentliche
-          Logbuch- bzw. Missionsereignistexte mit Titeln und Ingame-Daten an
+          Aliase der verlinkten Einträge sowie der öffentliche Text des
+          verlinkenden Missionslogbuchs mit Titel und Ingame-Datum an
           OpenAI übermittelt. Entwürfe, gelöschte
           Inhalte und als privat markierte Markdown-Abschnitte werden nicht
           übermittelt. Die Aktualisierung kann je Eintrag im Bearbeiten-Formular

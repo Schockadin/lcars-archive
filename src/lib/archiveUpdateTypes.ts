@@ -1,6 +1,5 @@
 export type ArchiveUpdateCursor = {
   entryId: number;
-  sourceType: "log" | "synopsis";
   sourceId: number;
 };
 

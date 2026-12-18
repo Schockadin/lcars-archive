@@ -19,8 +19,9 @@ const PAGES = [
   { path: "/offline", heading: "Offline" },
 ];
 
-test("Impressum und Datenschutz beschreiben die Admin-Bestätigung", async ({ page }) => {
+test("Impressum und Datenschutz beschreiben verlinkte Einträge und Admin-Bestätigung", async ({ page }) => {
   await page.goto("/impressum");
+  await expect(page.getByText("die Einträge verlinkt sind", { exact: false })).toBeVisible();
   await expect(page.getByText("Nach der Prüfung entscheiden Admins", { exact: false })).toBeVisible();
   await page.goto("/datenschutz");
   await expect(page.getByText("Erst nach Bestätigung durch einen Admin", { exact: false })).toBeVisible();
