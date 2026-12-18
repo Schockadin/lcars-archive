@@ -12,7 +12,16 @@ export type ArchiveUpdateProposal = ArchiveUpdateCursor & {
   token: string;
 };
 
+export type ArchiveUpdateIssue = {
+  message: string;
+  entryTitle?: string;
+  entryHref?: string;
+  sourceLabel?: string;
+  sourceHref?: string;
+};
+
 export type ArchiveUpdatePreview =
   | { result: "done" }
-  | { result: "unchanged" | "failed"; cursor: ArchiveUpdateCursor }
+  | { result: "unchanged"; cursor: ArchiveUpdateCursor }
+  | { result: "failed"; cursor: ArchiveUpdateCursor; issue: ArchiveUpdateIssue }
   | { result: "proposal"; cursor: ArchiveUpdateCursor; proposal: ArchiveUpdateProposal };

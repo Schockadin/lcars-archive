@@ -515,7 +515,8 @@ export default function DSGVOContent({ year }: { year: number }) {
           Inhalte und als privat markierte Markdown-Abschnitte werden nicht
           übermittelt. Die Aktualisierung kann je Eintrag im Bearbeiten-Formular
           deaktiviert werden. Erst nach Bestätigung durch einen Admin speichert
-          die Anwendung die Ergänzung mit Quellenverweis. Ein Prüfvermerk
+          die Anwendung die ausgewählten Ergänzungen je Eintrag in einem
+          gemeinsamen Abschnitt mit Quellenverweisen. Ein Prüfvermerk
           (Eintrags- und Quell-ID sowie Fingerabdruck der öffentlichen Quelle)
           verhindert die erneute Übernahme derselben Quellfassung.
         </p>

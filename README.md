@@ -2431,9 +2431,10 @@ Der Freigabeablauf verwendet das vorhandene Datenbankschema aus v2.16.
 Die Archiv-Aktualisierung verwendet den bestehenden `OPENAI_API_KEY` mit
 Zugriff auf Chat Completions. Standardmodell ist `gpt-5.4-mini`. Über
 `OPENAI_ARCHIVE_UPDATE_MODEL` lässt sich ein anderes Modell mit Structured
-Outputs einstellen. Unter **Administration → Scripts → Archiv-Ergänzungen
+Outputs einstellen. Unter **Administration → RAG → Archiv-Ergänzungen
 aus Missionslogs** wählen Admins die Missionen aus und starten die Vorschau.
-Sie zeigt den betroffenen Eintrag, den Ergänzungstext und die Quelle.
+Sie gruppiert die Vorschläge nach Archiv-Eintrag und zeigt pro Ergänzung
+den Text und den Quellenlink. Fehlerdetails stehen in einem aufklappbaren Panel.
 Admins können einzelne Vorschläge abwählen oder die Vorschau verwerfen.
 Der frühere Zeitplan und der Endpoint `/api/archive-updates` sind entfallen.
 
@@ -2442,8 +2443,9 @@ Geprüft werden veröffentlichte, nicht gelöschte Datenbank-Einträge, die im
 schließt aufgelöste Wikilinks und Markdown-Links zum Archiv ein. Die KI
 entscheidet, ob das Logbuch einen konkreten neuen Fakt zum verlinkten
 Eintrag enthält. Deaktivierte Einträge werden bei der
-Vorschau übersprungen. Erst die Bestätigung hängt die ausgewählten Texte mit
-Quellenlink vor dem optionalen privaten Abschnitt an und legt eine Revision an.
+Vorschau übersprungen. Die Bestätigung hängt pro Archiv-Eintrag einen
+gemeinsamen Abschnitt mit allen ausgewählten Texten und ihren Quellenlinks
+vor dem optionalen privaten Abschnitt an und legt eine Revision an.
 Vorschläge sind 24 Stunden gültig und an den Admin gebunden, der sie erstellt
 hat. Hat sich ein Eintrag oder eine Quelle geändert, ist eine neue Vorschau
 nötig. Die Prüfhistorie verhindert, dass dieselbe Quellfassung für denselben

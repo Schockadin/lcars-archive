@@ -31,6 +31,7 @@ const GESCHUETZT = [
   "/admin",
   "/admin/stats",
   "/admin/scripts",
+  "/admin/rag",
 ];
 
 for (const pfad of GESCHUETZT) {

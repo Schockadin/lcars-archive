@@ -1252,16 +1252,15 @@ export default function TutorialPage() {
           >
             <div className="lcars-text flex flex-col gap-[12px]">
               <p>
-                Unter <Link href="/admin/scripts">Administration → Scripts</Link>
-                können Admins unter „Archiv-Ergänzungen aus Missionslogs“
-                Missionen auswählen und eine Vorschau erstellen. Berücksichtigt
-                werden die Links zu Datenbank-Einträgen in den veröffentlichten
-                Logbüchern der Auswahl. Prüfe für
-                jeden Eintrag den vorgeschlagenen Text und die verlinkte
-                Quelle. Wähle Ergänzungen ab, die du nicht übernehmen möchtest,
-                und bestätige die übrigen. Du kannst die Vorschau auch verwerfen.
-                Wenn sich Eintrag oder Quelle inzwischen geändert haben,
-                erstelle für die betroffenen Einträge eine neue Vorschau.
+                Unter <Link href="/admin/rag#archiv-ergaenzungen">Administration → RAG</Link>
+                können Admins Missionen für die Archiv-Ergänzungen auswählen
+                und eine Vorschau erstellen. Prüfe pro Archiv-Eintrag die
+                vorgeschlagenen Texte und ihre Quellen. Die Bestätigung fügt
+                die ausgewählten Vorschläge als gemeinsamen Abschnitt hinzu.
+                Du kannst einzelne Vorschläge abwählen oder die Vorschau
+                verwerfen. Tritt ein Fehler auf, kannst du die Fehlerdetails
+                aufklappen. Wenn sich Eintrag oder Quelle geändert haben,
+                erstelle eine neue Vorschau.
               </p>
               <p>
                 Zusätzlich zu allem oben Genannten hat die Spielleitung ein
