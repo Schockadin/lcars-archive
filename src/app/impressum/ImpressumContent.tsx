@@ -51,8 +51,8 @@ export default function ImpressumContent() {
         <h2>Funktionen der Plattform</h2>
         <p>
           Admins können mit OpenAI Ergänzungen zu Datenbank-Einträgen aus
-          veröffentlichten Missionslogbüchern und Missionsereignissen
-          vorschlagen lassen. Die Vorschau zeigt Text und Quelle. Nach der
+          veröffentlichten Missionslogbüchern vorschlagen lassen, in denen
+          die Einträge verlinkt sind. Die Vorschau zeigt Text und Quelle. Nach der
           Prüfung entscheiden Admins, welche Ergänzungen gespeichert werden.
           KI-Vorschläge lassen sich je Eintrag deaktivieren.
         </p>

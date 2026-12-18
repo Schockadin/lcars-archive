@@ -11,7 +11,7 @@ vi.mock("./archiveUpdateActions", () => ({
 
 const first: ArchiveUpdateProposal = {
   entryId: 7, entryTitle: "Station Alpha", entryHref: "/archive/station",
-  sourceId: 2, sourceType: "log",
+  sourceId: 2,
   sourceLabel: "Mission Zwei · Logbuch", sourceHref: "/chronologie/mission/zwei/log",
   addition: "Die Station wurde repariert.", token: "first",
 };

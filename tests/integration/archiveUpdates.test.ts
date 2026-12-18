@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import sql from "@/lib/db";
+import { renderContentHtml } from "@/lib/autolink";
 import { approveArchiveUpdate, previewArchiveUpdateStep } from "@/lib/archiveUpdates";
 import type { ArchiveUpdatePreview } from "@/lib/archiveUpdateTypes";
 import { insertUser } from "./helpers";
@@ -23,11 +24,13 @@ async function fixtures() {
   const [mission] = await sql<{ id: number }[]>`
     INSERT INTO missions (slug, title) VALUES ('mission', 'Mission') RETURNING id
   `;
+  const body = "Die Alpha-Station wurde repariert. [[Raumstation Alpha|Die Anlage]]";
+  const source = `${body}<!-- private -->Vertraulich`;
   const [log] = await sql<{ id: number }[]>`
     INSERT INTO mission_logs (slug, mission_id, title, content, source_md)
-    VALUES ('log', ${mission.id}, 'Log', '', 'Die Alpha-Station wurde repariert.<!-- private -->Vertraulich') RETURNING id
+    VALUES ('log', ${mission.id}, 'Log', ${await renderContentHtml(source)}, ${source}) RETURNING id
   `;
-  return { admin: admin.id, entry: entry.id, mission: mission.id, log: log.id };
+  return { admin: admin.id, entry: entry.id, mission: mission.id, log: log.id, body };
 }
 
 function requireProposal(preview: ArchiveUpdatePreview) {
@@ -83,13 +86,15 @@ it("never proposes changes from drafts or deleted sources or for opted-out entri
 
 it("saves all confirmed sources of one entry in one revision and in preview order", async () => {
   const { admin, entry, mission } = await fixtures();
-  await sql`INSERT INTO mission_synopsis_blocks (mission_id, ingame_date, body_md)
-    VALUES (${mission}, '2241-07-11', 'Die Raumstation Alpha empfing Besuch.')`;
-  const generate = vi.fn(async ({ sourceType }: { sourceType: string }) =>
-    sourceType === "log" ? "Die Station wurde repariert." : "Die Station empfing Besuch.");
+  const source = "Die [Anlage](https://www.neo-archiv.de/archive/station?ansicht=alles#besuch) empfing Besuch. [Siehe auch](/archive/station).";
+  await sql`INSERT INTO mission_logs (slug, mission_id, title, content, source_md)
+    VALUES ('besuch', ${mission}, 'Besuch', ${await renderContentHtml(source)}, ${source})`;
+  const generate = vi.fn(async ({ sourceTitle }: { sourceTitle: string }) =>
+    sourceTitle === "Log" ? "Die Station wurde repariert." : "Die Station empfing Besuch.");
   const first = requireProposal(await previewArchiveUpdateStep([mission], null, admin, generate));
   const second = requireProposal(await previewArchiveUpdateStep([mission], first.cursor, admin, generate));
-  expect(second.proposal.sourceHref).toContain("#mission-synopsis-");
+  expect(second.proposal.sourceHref).toBe("/chronologie/mission/mission/besuch");
+  expect(await previewArchiveUpdateStep([mission], second.cursor, admin, generate)).toEqual({ result: "done" });
 
   expect(await approveArchiveUpdate([second.proposal.token, first.proposal.token], admin)).toBe("updated");
   const [row] = await sql<{ source_md: string }[]>`SELECT source_md FROM archive_entries WHERE id = ${entry}`;
@@ -98,26 +103,31 @@ it("saves all confirmed sources of one entry in one revision and in preview orde
   expect(await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`).toHaveLength(2);
 });
 
-it.each(["opt-out", "source edit", "entry edit"])("rejects a stale proposal after %s", async (change) => {
+it.each(["opt-out", "source edit", "link removal", "entry edit"])("rejects a stale proposal after %s", async (change) => {
   const { admin, entry, mission, log } = await fixtures();
   const { proposal } = requireProposal(await previewArchiveUpdateStep([mission], null, admin, async () => "Nicht speichern."));
   if (change === "opt-out") await sql`UPDATE archive_entries SET archive_auto_update_since = NULL WHERE id = ${entry}`;
   if (change === "source edit") await sql`UPDATE mission_logs SET source_md = 'Die Alpha-Station wurde erweitert.' WHERE id = ${log}`;
+  if (change === "link removal") await sql`UPDATE mission_logs SET content = '<p>Die Raumstation Alpha wurde erweitert.</p>' WHERE id = ${log}`;
   if (change === "entry edit") await sql`UPDATE archive_entries SET source_md = 'Neuer Text' WHERE id = ${entry}`;
   expect(await approveArchiveUpdate([proposal.token], admin)).toBe("conflict");
   expect(await sql`SELECT 1 FROM archive_update_checks WHERE archive_entry_id = ${entry}`).toHaveLength(0);
 });
 
-it("does not match names hidden in private source text", async () => {
+it("ignores plain mentions, external and private links, data attributes and synopsis blocks", async () => {
   const { admin, mission, log } = await fixtures();
-  await sql`UPDATE mission_logs SET source_md = 'Unrelated<!-- private -->Alpha-Station' WHERE id = ${log}`;
+  const source = 'Raumstation Alpha und Alpha-Station. [Außerhalb](https://example.test/archive/station).<!-- private -->[[Raumstation Alpha]]';
+  const html = `${await renderContentHtml(source)}<a data-href="/archive/station">Kein Link</a>`;
+  await sql`UPDATE mission_logs SET source_md = ${source}, content = ${html} WHERE id = ${log}`;
+  await sql`INSERT INTO mission_synopsis_blocks (mission_id, ingame_date, body_md)
+    VALUES (${mission}, '2241-07-11', 'Die [Raumstation Alpha](/archive/station) empfing Besuch.')`;
   const generate = vi.fn(async () => null);
   expect(await previewArchiveUpdateStep([mission], null, admin, generate)).toEqual({ result: "done" });
   expect(generate).not.toHaveBeenCalled();
 });
 
 it("sends only public text to OpenAI and presents its verified structured addition", async () => {
-  const { admin, mission } = await fixtures();
+  const { admin, mission, body: sourceBody } = await fixtures();
   vi.stubEnv("OPENAI_API_KEY", "test-token");
   vi.stubEnv("OPENAI_ARCHIVE_UPDATE_MODEL", "");
   const fetchMock = vi.fn<typeof fetch>(async () => Response.json({
@@ -147,7 +157,7 @@ it("sends only public text to OpenAI and presents its verified structured additi
   expect(JSON.parse(body.messages[1].content)).toMatchObject({
     aliase: ["Alpha-Station"],
     bisher: "Alt",
-    quelle: { text: "Die Alpha-Station wurde repariert." },
+    quelle: { text: sourceBody },
   });
 });
 

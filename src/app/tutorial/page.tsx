@@ -365,8 +365,8 @@ export default function TutorialPage() {
             <div className="lcars-text flex flex-col gap-[12px]">
               <p>
                 Admins können mit OpenAI Ergänzungen aus veröffentlichten
-                Logbüchern und Ereignisblöcken der Missionschronik vorschlagen
-                lassen. Jeder Vorschlag nennt die Quelle und wird erst nach
+                Missionslogbüchern vorschlagen lassen, in denen der Eintrag
+                verlinkt ist. Jeder Vorschlag nennt die Quelle und wird erst nach
                 Bestätigung gespeichert. Im Bearbeiten-Formular kannst du
                 KI-Vorschläge pro Eintrag deaktivieren. Entwürfe und private
                 Abschnitte werden nicht verarbeitet. Ältere Fassungen lassen
@@ -1254,7 +1254,9 @@ export default function TutorialPage() {
               <p>
                 Unter <Link href="/admin/scripts">Administration → Scripts</Link>
                 können Admins unter „Archiv-Ergänzungen aus Missionslogs“
-                Missionen auswählen und eine Vorschau erstellen. Prüfe für
+                Missionen auswählen und eine Vorschau erstellen. Berücksichtigt
+                werden die Links zu Datenbank-Einträgen in den veröffentlichten
+                Logbüchern der Auswahl. Prüfe für
                 jeden Eintrag den vorgeschlagenen Text und die verlinkte
                 Quelle. Wähle Ergänzungen ab, die du nicht übernehmen möchtest,
                 und bestätige die übrigen. Du kannst die Vorschau auch verwerfen.
